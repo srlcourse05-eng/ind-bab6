@@ -162,6 +162,8 @@
       <label for="inputNama" class="block font-extrabold mt-5 mb-2">Nama Pengguna (Siswa)</label>
       <input id="inputNama" class="masukan text-lg" maxlength="30" autocomplete="off" placeholder="Tulis nama lengkapmu">
       <button type="button" class="tombol merah w-full mt-4 text-lg" onclick="masuk()">Mulai Belajar 🚀</button>
+      <div id="daftarNama"></div>
+      <p id="peringatan" class="sorot mt-3 sembunyi">⚠️ Browser ini tidak bisa menyimpan nilai. Buka dengan Chrome biasa (bukan mode penyamaran).</p>
     </div>
   </main>
 
@@ -679,13 +681,25 @@ function masuk(){
     if(window.Swal) Swal.fire({ icon:'info', title:'Tulis namamu dulu', text:'Minimal 2 huruf ya.' });
     $('inputNama').focus(); return;
   }
-  memori.aktif = nama; data(); simpan(); kuis = {}; keBeranda();
+  memori.aktif = nama; const d = data(); d.nama = d.nama || nama; kuis = d.kuis || {}; simpan(); keBeranda();
 }
 function keluar(){
   memori.aktif = ''; simpan(); kuis = {};
   $('halAplikasi').classList.add('sembunyi'); $('halLogin').classList.remove('sembunyi');
-  $('inputNama').value = ''; window.scrollTo(0,0);
+  $('inputNama').value = ''; daftarNama(); window.scrollTo(0,0);
 }
+/* Nama yang pernah belajar di perangkat ini: cukup diketuk, tidak perlu mengetik ulang */
+function daftarNama(){
+  const nama = Object.keys(memori.siswa).map(k => memori.siswa[k].nama || k.slice(2).replace(/\b\w/g, c => c.toUpperCase()));
+  $('daftarNama').innerHTML = nama.length ? '<p class="font-extrabold mt-5 mb-2">Lanjutkan belajar (nilai tersimpan):</p><div class="flex flex-wrap gap-2">' +
+    nama.map(n => `<button type="button" class="tombol putih kecil" data-nama="${esc(n)}" onclick="lanjutkan(this.dataset.nama)">👤 ${esc(n)}</button>`).join('') + '</div>' : '';
+  let bisa = true;
+  try{ localStorage.setItem('srl_tes','1'); localStorage.removeItem('srl_tes'); }catch(e){ bisa = false; }
+  $('peringatan').classList.toggle('sembunyi', bisa);
+}
+function lanjutkan(n){ $('inputNama').value = n; masuk(); }
+function simpanKuis(){ data().kuis = kuis; simpan(); }
+
 function layarAplikasi(){
   $('halLogin').classList.add('sembunyi'); $('halAplikasi').classList.remove('sembunyi');
   $('namaAtas').textContent = memori.aktif;
@@ -957,6 +971,7 @@ function kartuKoleksi(){ ['Nama','Asal','Bahan','Guna'].forEach(k=>{ $('k'+k).te
 /* ===================== TAHAP 3: KUIS ===================== */
 function kuisBaru(i){
   kuis[i] = { no:0, benar:0, selesai:false, soal: BANK[i].map(q=>({ t:q[0], opsi:acak(q.slice(1,5)), kunci:q[1], info:q[5], pilih:null })) };
+  simpanKuis();
 }
 function gambarKuis(){
   if(!kuis[topikAktif]) kuisBaru(topikAktif);
@@ -987,18 +1002,19 @@ function pilih(i){
   s.pilih = s.opsi[i];
   const tepat = s.pilih === s.kunci;
   if(tepat) k.benar++;
+  simpanKuis();
   gambarKuis(); toast(tepat?'success':'error', tepat?'Benar!':'Belum tepat');
   const b = $('tombolLanjut'); if(b) b.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 function lanjut(){
   const k = kuis[topikAktif];
-  if(k.no + 1 < k.soal.length){ k.no++; gambarKuis(); window.scrollTo(0,0); return; }
+  if(k.no + 1 < k.soal.length){ k.no++; simpanKuis(); gambarKuis(); window.scrollTo(0,0); return; }
   k.selesai = true;
   const skor = Math.round(k.benar / k.soal.length * 100);
   const d = data();
   k.baru = d.nilai[topikAktif] === undefined || skor > d.nilai[topikAktif];
   if(k.baru) d.nilai[topikAktif] = skor;
-  simpan(); gambarTopik();
+  simpanKuis(); gambarTopik();
   if(skor >= 75) konfeti();
   if(window.Swal) Swal.fire({ icon: skor>=75?'success':'info', title: skor>=75?'Hebat!':'Tetap semangat!', text:'Nilaimu '+skor, confirmButtonText:'Oke', confirmButtonColor:'#0f766e' });
 }
@@ -1018,6 +1034,7 @@ function ulangi(){ kuisBaru(topikAktif); gambarTopik(); }
 
 /* ===================== MULAI ===================== */
 muat();
+daftarNama();
 $('logoAtas').src = $('logoLogin').src;
 $('inputNama').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); masuk(); } });
 /* Setiap link dibuka lagi, selalu mulai dari halaman awal. Nilai tetap tersimpan per nama. */
