@@ -10,9 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-  html{font-size:16px}
-  @media (min-width:1600px){html{font-size:19px}}
-  @media (min-width:2500px){html{font-size:25px}}
+  /* ukuran huruf mengikuti lebar layar: HP, PC, hingga IFP */
+  html{font-size:clamp(15px, 12px + 0.4vw, 27px)}
   body{font-family:Nunito,system-ui,sans-serif;background:#F8FAFC;color:#0f172a;min-height:100vh}
   .sembunyi{display:none!important}
   button{font-family:inherit;cursor:pointer}
@@ -26,8 +25,8 @@
   .masukan{display:block;width:100%;border:2px solid #cbd5e1;border-radius:.75rem;padding:.7rem .9rem;background:#fff;font-weight:600}
   .judul-bagian{display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:900;margin-bottom:.75rem;color:#115e59}
   .sapaan{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;color:#fff;border-radius:1.25rem;padding:1.5rem;background:linear-gradient(120deg,#0f766e,#1d4ed8);border-bottom:8px solid #e5484d}
-  .statistik{display:flex;gap:.75rem;flex-wrap:wrap}
-  .statistik div{background:#fff;color:#0f172a;border-radius:.9rem;padding:.6rem 1rem;text-align:center;min-width:6rem}
+  .statistik{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;flex:1 1 18rem}
+  .statistik div{background:#fff;color:#0f172a;border-radius:.9rem;padding:.6rem 1rem;text-align:center}
   .statistik b{display:block;font-size:1.6rem;font-weight:900}.statistik span{font-size:.8rem;font-weight:700}
   .baris-rekap{display:flex;justify-content:space-between;align-items:center;gap:.75rem;text-align:left;padding:.6rem .8rem;border-radius:.75rem;background:#f1f5f9;font-weight:700;font-size:.9rem}
   .baris-rekap:hover{background:#ccfbf1}
@@ -47,24 +46,58 @@
   .kasus{border-left:8px solid #e5484d}
   .sorot{background:#ecfeff;border:2px dashed #14b8a6;border-radius:.9rem;padding:.85rem 1rem;font-weight:700}
   .sorot.besar{display:flex;gap:.75rem;align-items:center;background:#fffbeb;border-color:#f59e0b;font-size:1.15rem}
-  .jelajah{display:flex;flex-direction:column;gap:.5rem}
+  .jelajah{flex:1;display:flex;flex-direction:column;gap:.5rem}
+  .jelajah:not(.kata):not(.peta) .bagian{flex:1}
   .jelajah .bagian{background:#fff;border:2px solid #cbd5e1;border-radius:.75rem;padding:.7rem 1rem;font-weight:700;text-align:left;transition:transform .15s}
   .jelajah .bagian:hover{transform:scale(1.01);border-color:#0f766e}
   .jelajah .bagian.dipilih{background:#ccfbf1;border-color:#0f766e}
-  .jelajah.kata{flex-direction:row;flex-wrap:wrap;font-size:1.2rem}
+  .jelajah.kata{flex-direction:row;flex-wrap:wrap;font-size:1.3rem;align-content:stretch}
+  .jelajah.kata .bagian{flex:1 1 auto;text-align:center}
   .jelajah.papan{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
   .jelajah.papan .bagian{background:#fef3c7;border-color:#b45309;text-align:center;min-height:5rem}
-  .jelajah.brosur{border:4px solid #1d4ed8;border-radius:1rem;padding:.75rem;background:#eff6ff;max-width:36rem;margin:auto;text-align:center}
+  .jelajah.brosur{border:4px solid #1d4ed8;border-radius:1rem;padding:.75rem;background:#eff6ff;text-align:center}
   .jelajah.brosur .bagian,.jelajah.surat .bagian:first-child{text-align:center}
-  .jelajah.surat{max-width:40rem;margin:auto;background:#fffdf5;border:1px solid #d6d3d1;padding:1rem;border-radius:.5rem}
+  .jelajah.surat{background:#fffdf5;border:1px solid #d6d3d1;padding:1rem;border-radius:.5rem}
   .jelajah.peta{flex-direction:row;flex-wrap:wrap;justify-content:center}
-  .peta-svg{width:100%;max-width:42rem;margin:0 auto}
+  .peta-svg{width:100%;height:auto}
+  .jelajah.peta .bagian{flex:1 1 10rem;text-align:center}
   .ruang{cursor:pointer}.ruang:hover rect{stroke:#0f766e;stroke-width:5}
   .lembar{background:#fffdf5;border:2px solid #d6d3d1;border-radius:.75rem;padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;overflow-wrap:anywhere}
   .label-koleksi{border:6px double #b45309;text-align:center;justify-content:center}
   .cek{display:flex;gap:.75rem;align-items:center;background:#f1f5f9;border-radius:.75rem;padding:.75rem;font-weight:700;cursor:pointer}
   .cek input{width:1.35rem;height:1.35rem;accent-color:#0f766e;flex:none}
   .cek input:checked+span{text-decoration:line-through;color:#0f766e}
+  /* kartu berjajar dan selalu mengisi penuh satu baris */
+  .susun{display:flex;flex-wrap:wrap;gap:1rem;align-items:stretch}
+  .susun>*{flex:1 1 min(100%,29rem);min-width:0;margin:0!important;display:flex;flex-direction:column}
+  .susun.tiga>*{flex-basis:min(100%,17rem)}
+  .tujuan{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .tujuan span{flex:1 1 14rem;background:#dbeafe;color:#1e3a8a;border-radius:.75rem;padding:.55rem .9rem;font-weight:800;text-align:center}
+  .gulung{flex:1;display:flex;overflow-x:auto}
+  .tabel{width:100%;border-collapse:collapse;font-size:.95rem}
+  .tabel th{background:#0f766e;color:#fff;text-align:left;padding:.6rem}
+  .tabel td{border-bottom:1px solid #e2e8f0;padding:.55rem .6rem;font-weight:600;vertical-align:middle}
+  .tabel tbody tr:nth-child(even){background:#f0fdfa}
+  .langkah{flex:1;display:flex;flex-direction:column;gap:.5rem}
+  .langkah li{flex:1;display:flex;gap:.75rem;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.8rem;padding:.6rem .8rem;font-weight:700}
+  .langkah .angka{flex:none}
+  .galeri{flex:1;display:flex;flex-wrap:wrap;gap:.6rem}
+  .ubin{flex:1 1 9.5rem;border-radius:.9rem;padding:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.3rem}
+  .ubin svg.lucide{width:2.4rem;height:2.4rem}
+  .ubin span{color:#1e293b;font-size:.9rem;font-weight:600}
+  .bacaan{flex:1;justify-content:space-evenly;line-height:1.7}
+  .lipat{flex:1;display:flex;flex-direction:column;gap:.5rem}
+  .lipat details{flex:1;border:2px solid #cbd5e1;border-radius:.8rem;padding:.75rem 1rem;font-weight:700}
+  .lipat summary{cursor:pointer}
+  .lipat details[open]{background:#ecfeff;border-color:#14b8a6}
+  .lipat p{margin-top:.4rem;color:#115e59}
+  #arena{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .tengah{display:flex;flex-direction:column;align-items:center;gap:.75rem}
+  .papan-soal{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:7rem;margin:.75rem 0;padding:1rem;border-radius:1rem;background:#fffbeb;border:2px solid #fcd34d;font-size:1.3rem;font-weight:900}
+  .pilihan{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+  .deret-balik{flex:1;display:flex;flex-wrap:wrap;gap:.75rem}
+  .deret-balik .balik{flex:1 1 12rem;width:auto}
+  .denah-svg{width:100%;flex:1;min-height:14rem}
   .balik{perspective:1000px;display:block;width:100%}
   .dalam{display:grid;transform-style:preserve-3d;transition:transform .5s;height:100%}
   .depan,.belakang{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1rem;padding:1rem;min-height:9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;font-weight:800;text-align:center}
@@ -100,11 +133,11 @@
     <span class="text-2xl font-black text-blue-800">S.R.L Course</span>
   </header>
 
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 pb-6 grid gap-8 items-center lg:grid-cols-5">
+  <main class="flex-1 w-full mx-auto px-4 lg:px-8 pb-6 grid gap-6 items-center lg:grid-cols-5">
     <div class="lg:col-span-3 order-2 lg:order-1">
-      <svg viewBox="0 0 720 500" class="w-full h-auto" role="img" aria-label="Anak SD Indonesia berkunjung ke museum dengan bendera Merah Putih"><rect width="720" height="500" rx="28" fill="#dff3ff"/><circle cx="640" cy="75" r="38" fill="#fcd34d"/><g fill="#fff"><ellipse cx="150" cy="70" rx="55" ry="18"/><circle cx="136" cy="60" r="20"/><circle cx="168" cy="64" r="16"/></g><g fill="#fff"><ellipse cx="470" cy="55" rx="55" ry="18"/><circle cx="456" cy="45" r="20"/><circle cx="488" cy="49" r="16"/></g><path d="M0 340Q110 215 230 330T480 320T720 290V500H0Z" fill="#9bd7b0"/><path d="M0 390Q360 340 720 390V500H0Z" fill="#6cc08b"/><g transform="translate(170 120)"><path d="M0 90L150 0L300 90Z" fill="#c8323c"/><path d="M38 80L150 14L262 80Z" fill="#fef3c7"/><rect x="10" y="90" width="280" height="26" fill="#fff" stroke="#cbd5e1"/><text x="150" y="109" text-anchor="middle" font-size="19" font-weight="900" fill="#0f766e">MUSEUM INDONESIA</text><rect x="22" y="116" width="256" height="134" fill="#fff7e6"/><rect x="34" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="84" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="194" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="244" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><path d="M124 250v-78q26-30 52 0v78z" fill="#0f766e"/><rect x="6" y="246" width="288" height="14" fill="#cbd5e1"/><rect x="-6" y="260" width="312" height="14" fill="#94a3b8"/><circle cx="150" cy="56" r="17" fill="#f59e0b"/></g><g transform="translate(530 205)" fill="#8b8f98" stroke="#5b606b" stroke-width="2"><rect x="0" y="140" width="160" height="30"/><rect x="18" y="112" width="124" height="28"/><rect x="36" y="86" width="88" height="26"/><path d="M52 86Q52 40 80 34Q108 40 108 86Z"/><rect x="73" y="12" width="14" height="24"/><path d="M6 140q14-32 28 0zM126 140q14-32 28 0z"/><path d="M68 86v-18q12-14 24 0v18z" fill="#4b5563"/></g><rect x="92" y="72" width="8" height="320" rx="4" fill="#64748b"/><circle cx="96" cy="70" r="9" fill="#f59e0b"/><path d="M100 84Q132 70 164 84T228 84V112Q196 126 164 112T100 112Z" fill="#dc2626"/><path d="M100 112Q132 98 164 112T228 112V140Q196 154 164 140T100 140Z" fill="#fff" stroke="#cbd5e1"/><g transform="translate(150 335) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e0a578" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#e0a578" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e0a578"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(262 348) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#f0bd92" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#f0bd92" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-32 4C-32-38 32-38 32 4C32 30 38 46 24 54Q0 40-24 54C-38 46-32 30-32 4Z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#f0bd92"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(455 345) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#c98d63" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#c98d63" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-30 2C-34-36 34-36 30 2L38 34Q24 38 22 20H-22Q-24 38-38 34Z" fill="#2b2118"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#c98d63"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(568 338) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e8b185" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q50 30 52 6" fill="none" stroke="#e8b185" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e8b185"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(360 455)"><rect x="-55" y="-24" width="110" height="44" rx="10" fill="#fff" stroke="#c8323c" stroke-width="3"/><text y="5" text-anchor="middle" font-size="18" font-weight="900" fill="#c8323c">Cinta RI ♥</text></g></svg>
+      <svg viewBox="0 0 720 500" class="w-full h-auto max-h-[78vh]" role="img" aria-label="Anak SD Indonesia berkunjung ke museum dengan bendera Merah Putih"><rect width="720" height="500" rx="28" fill="#dff3ff"/><circle cx="640" cy="75" r="38" fill="#fcd34d"/><g fill="#fff"><ellipse cx="150" cy="70" rx="55" ry="18"/><circle cx="136" cy="60" r="20"/><circle cx="168" cy="64" r="16"/></g><g fill="#fff"><ellipse cx="470" cy="55" rx="55" ry="18"/><circle cx="456" cy="45" r="20"/><circle cx="488" cy="49" r="16"/></g><path d="M0 340Q110 215 230 330T480 320T720 290V500H0Z" fill="#9bd7b0"/><path d="M0 390Q360 340 720 390V500H0Z" fill="#6cc08b"/><g transform="translate(170 120)"><path d="M0 90L150 0L300 90Z" fill="#c8323c"/><path d="M38 80L150 14L262 80Z" fill="#fef3c7"/><rect x="10" y="90" width="280" height="26" fill="#fff" stroke="#cbd5e1"/><text x="150" y="109" text-anchor="middle" font-size="19" font-weight="900" fill="#0f766e">MUSEUM INDONESIA</text><rect x="22" y="116" width="256" height="134" fill="#fff7e6"/><rect x="34" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="84" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="194" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="244" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><path d="M124 250v-78q26-30 52 0v78z" fill="#0f766e"/><rect x="6" y="246" width="288" height="14" fill="#cbd5e1"/><rect x="-6" y="260" width="312" height="14" fill="#94a3b8"/><circle cx="150" cy="56" r="17" fill="#f59e0b"/></g><g transform="translate(530 205)" fill="#8b8f98" stroke="#5b606b" stroke-width="2"><rect x="0" y="140" width="160" height="30"/><rect x="18" y="112" width="124" height="28"/><rect x="36" y="86" width="88" height="26"/><path d="M52 86Q52 40 80 34Q108 40 108 86Z"/><rect x="73" y="12" width="14" height="24"/><path d="M6 140q14-32 28 0zM126 140q14-32 28 0z"/><path d="M68 86v-18q12-14 24 0v18z" fill="#4b5563"/></g><rect x="92" y="72" width="8" height="320" rx="4" fill="#64748b"/><circle cx="96" cy="70" r="9" fill="#f59e0b"/><path d="M100 84Q132 70 164 84T228 84V112Q196 126 164 112T100 112Z" fill="#dc2626"/><path d="M100 112Q132 98 164 112T228 112V140Q196 154 164 140T100 140Z" fill="#fff" stroke="#cbd5e1"/><g transform="translate(150 335) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e0a578" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#e0a578" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e0a578"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(262 348) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#f0bd92" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#f0bd92" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-32 4C-32-38 32-38 32 4C32 30 38 46 24 54Q0 40-24 54C-38 46-32 30-32 4Z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#f0bd92"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(455 345) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#c98d63" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#c98d63" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-30 2C-34-36 34-36 30 2L38 34Q24 38 22 20H-22Q-24 38-38 34Z" fill="#2b2118"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#c98d63"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(568 338) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e8b185" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q50 30 52 6" fill="none" stroke="#e8b185" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e8b185"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(360 455)"><rect x="-55" y="-24" width="110" height="44" rx="10" fill="#fff" stroke="#c8323c" stroke-width="3"/><text y="5" text-anchor="middle" font-size="18" font-weight="900" fill="#c8323c">Cinta RI ♥</text></g></svg>
     </div>
-    <div class="lg:col-span-2 order-1 lg:order-2 kartu" style="border-top:8px solid #e5484d">
+    <div class="lg:col-span-2 order-1 lg:order-2 kartu lg:self-stretch flex flex-col justify-center" style="border-top:8px solid #e5484d">
       <p class="font-extrabold text-teal-700">Bahasa Indonesia • Kelas 5 SD</p>
       <h1 class="text-3xl md:text-4xl font-black leading-tight mt-1">Bab 6<br><span class="text-red-600">Cinta Indonesia</span></h1>
       <p class="mt-2 text-slate-600">Buku Digital Interaktif: 10 topik, materi seru, dan kuis.</p>
@@ -120,7 +153,7 @@
 <!-- ===================== HALAMAN APLIKASI ===================== -->
 <div id="halAplikasi" class="sembunyi min-h-screen flex flex-col">
   <header class="sticky top-0 z-20 bg-white border-b-4 border-red-500 shadow-sm">
-    <div class="max-w-[100rem] mx-auto flex flex-wrap items-center gap-2 px-3 py-2">
+    <div class="w-full flex flex-wrap items-center gap-2 px-3 py-2">
       <img id="logoAtas" class="h-11 w-auto" alt="Logo S.R.L Course">
       <span class="font-black text-blue-800">S.R.L Course</span>
       <span id="namaAtas" class="ml-auto font-extrabold truncate max-w-[9rem] sm:max-w-xs"></span>
@@ -129,7 +162,7 @@
       <button type="button" id="tombolKembali" class="tombol toska text-sm kecil flex-[2] sm:flex-none sembunyi" onclick="keBeranda()">← Kembali ke Daftar Topik</button>
     </div>
   </header>
-  <main id="isi" class="flex-1 w-full max-w-[100rem] mx-auto p-4 space-y-5"></main>
+  <main id="isi" class="flex-1 w-full p-4 lg:px-8 space-y-5"></main>
   <footer class="text-center py-4 bg-teal-800 text-white font-bold">Dibuat oleh: AHMAD SHOLEH, S.Pd.</footer>
 </div>
 
@@ -377,6 +410,90 @@ BANK[9] = [
 ["Wujud cinta Indonesia yang dapat dilakukan siswa adalah ...","mempelajari sejarah dan menjaga warisan budaya","mencoret benda bersejarah","mengejek bahasa daerah","membuang sampah di candi","Cinta tanah air diwujudkan dengan belajar dan merawat."]
 ];
 
+/* ===================== MATERI RINCI PER TOPIK ===================== */
+/* tabel:[judul,ikon,kepala,baris] langkah/galeri/lipat:[judul,ikon,butir] contoh:[judul,ikon,paragraf,catatan] */
+const MATERI = [
+{ tujuan:["Menemukan informasi penting","Membedakan fakta dan pendapat","Menceritakan kembali kunjungan"],
+ blok:[
+ ["galeri","Koleksi yang Sering Ada di Museum","landmark",[["gem","Arca","Patung dari batu atau logam, peninggalan zaman kerajaan."],["sword","Keris","Senjata tradisional yang juga bernilai seni."],["shirt","Kain","Batik dan tenun dengan motif khas daerah."],["scroll-text","Naskah","Tulisan kuno berisi cerita, aturan, atau ilmu."],["drum","Alat musik","Gamelan, angklung, dan gendang."],["coins","Uang kuno","Menunjukkan cara berdagang zaman dahulu."]]],
+ ["tabel","Kata Tanya ADiKSiMBa","help-circle",["Kata tanya","Menanyakan","Contoh"],[["Apa","benda atau kegiatan","Apa yang dipamerkan?"],["Di mana","tempat","Di mana museum itu?"],["Kapan","waktu","Kapan kalian berkunjung?"],["Siapa","orang","Siapa yang memandu?"],["Mengapa","alasan","Mengapa arca dijaga?"],["Bagaimana","cara atau keadaan","Bagaimana suasananya?"]]],
+ ["contoh","Contoh Teks Kunjungan","book-open",["Sabtu lalu, saya dan Ayah mengunjungi museum di kota kami. Kami tiba pukul 09.00.","Di ruang pertama, kami melihat arca batu. Pemandu menjelaskan bahwa arca itu ditemukan warga saat menggali sawah.","Di ruang kedua, ada kain batik dan tenun. Menurut saya, motifnya sangat indah.","Kunjungan itu mengajarkan bahwa warisan leluhur harus kita jaga."],"Cari: kapan, siapa, di mana, apa yang dilihat, satu pendapat, dan satu pelajaran."],
+ ["langkah","Cara Menceritakan Kembali","list-ordered",["Baca teks sampai selesai.","Tandai jawaban ADiKSiMBa.","Temukan gagasan pokok tiap paragraf.","Susun urut: berangkat, melihat, pulang.","Ceritakan dengan kalimatmu sendiri."]]],
+ main:{judul:"Fakta atau Pendapat?",pilihan:["Fakta","Pendapat"],soal:[["Museum itu buka setiap hari Selasa.",0],["Ruang wayang adalah ruang paling seru.",1],["Proklamasi dibacakan pada 17 Agustus 1945.",0],["Menurutku, keris itu sangat cantik.",1],["Candi Borobudur berada di Jawa Tengah.",0]]}},
+
+{ tujuan:["Memakai kapital di awal kalimat","Menulis nama diri dengan benar","Menyunting kalimat teman"],
+ blok:[
+ ["tabel","Aturan dan Contoh","table",["Dipakai pada","Contoh benar"],[["Awal kalimat","Kami belajar sejarah."],["Nama orang","Cut Nyak Dhien, Made Arya"],["Julukan","Bapak Koperasi"],["Agama dan kitab suci","Islam, Kristen, Alkitab, Al-Qur'an"],["Sebutan Tuhan","Tuhan Yang Maha Pengasih"],["Hari, bulan, hari raya","Rabu, April, Nyepi"],["Gelar diikuti nama","Sultan Ageng, Haji Agus Salim"],["Singkatan gelar","Rina Wati, S.Pd."]]],
+ ["tabel","Kapan Ditulis Kecil?","type",["Ditulis kecil","Alasannya"],[["hari, bulan, tahun","Bukan bagian nama: hari Senin."],["ayah saya seorang guru","Kata kekerabatan bukan sapaan."],["ia menjadi sultan","Gelar tanpa nama orang."],["bin, binti, van","Kata penghubung nama di tengah: Siti binti Ahmad."]]],
+ ["contoh","Temukan Huruf Kapitalnya","search",["Pada hari Rabu, Lani dan Edo berkunjung ke rumah Pak Made.","\"Selamat datang, Anak-Anak!\" sapa Pak Made.","Lani menjawab, \"Terima kasih, Pak.\""],"Awal petikan, sapaan, nama orang, dan nama hari memakai huruf kapital."],
+ ["langkah","Cara Menyunting","list-checks",["Lihat huruf pertama setiap kalimat.","Lingkari semua nama orang.","Periksa nama hari, bulan, dan hari raya.","Periksa sapaan seperti Bu dan Pak.","Baca ulang dengan teliti."]]],
+ main:{judul:"Sudah Benar atau Masih Salah?",pilihan:["Benar","Salah"],soal:[["Dayu lahir pada bulan Juli.",0],["kami pergi ke sekolah.",1],["\"Apa kabar, Bu?\" tanya Beni.",0],["Edo merayakan hari natal.",1],["Ayah saya bernama Hasan.",0]]}},
+
+{ tujuan:["Menulis nama geografi","Menulis nama peristiwa sejarah","Membedakan nama diri dan nama jenis"],
+ blok:[
+ ["tabel","Nama Diri atau Kata Umum?","table",["Nama diri (kapital)","Kata umum (kecil)"],[["Teluk Jakarta","berlayar ke teluk"],["Gunung Rinjani","mendaki gunung"],["Sungai Mahakam","menyeberangi sungai"],["Pulau Sumba","pergi ke pulau kecil"],["Selat Bali","melintasi selat"],["soto Lamongan (asal)","gula jawa (jenis)"]]],
+ ["tabel","Peristiwa Bersejarah","calendar-days",["Tanggal","Peristiwa"],[["20 Mei 1908","Kebangkitan Nasional"],["28 Oktober 1928","Sumpah Pemuda"],["17 Agustus 1945","Proklamasi Kemerdekaan"],["10 November 1945","Pertempuran Surabaya"],["18 April 1955","Konferensi Asia-Afrika"]]],
+ ["galeri","Ragam Budaya Nusantara","sparkles",[["shirt","batik Pekalongan","Asal daerah ditulis kapital."],["music","gamelan Jawa","Alat musik daerah."],["utensils","rendang Padang","Makanan khas."],["home","rumah Toraja","Rumah adat."],["languages","bahasa Sunda","Nama bahasa."],["users","suku Asmat","Nama suku."]]],
+ ["contoh","Bacaan: Jalan-Jalan","map",["Liburan lalu, keluarga Siti pergi ke Sumatra Utara. Mereka menyeberangi Danau Toba.","Di sana, mereka mendengar orang berbicara dalam bahasa Batak dan melihat kain ulos."],"Danau Toba, Sumatra Utara, dan Batak adalah nama diri. Kata bahasa dan kain ditulis kecil."]],
+ main:{judul:"Kapital atau Kecil?",pilihan:["Kapital","Kecil"],soal:[["Huruf 'd' pada: mandi di danau",1],["Huruf 't' pada: Danau toba",0],["Huruf 'b' pada: jeruk bali (jenis buah)",1],["Huruf 's' pada: sumpah Pemuda",0],["Huruf 'b' pada: Bahasa Bali di tengah kalimat",1]]}},
+
+{ tujuan:["Memilih angka atau huruf","Menulis uang, waktu, dan urutan","Membaca bilangan besar"],
+ blok:[
+ ["tabel","Salah dan Benar","table",["Keliru","Tepat","Alasan"],[["3 orang hadir.","Tiga orang hadir.","awal kalimat"],["Rp. 500","Rp500,00","tanpa titik"],["jam 7:00","pukul 07.00","format waktu"],["abad ke 17","abad ke-17","tanda hubung"],["1980an","1980-an","tanda hubung"],["1,5 juta dibaca 1.5","1,5 juta","koma desimal"]]],
+ ["tabel","Angka Romawi","columns-3",["Romawi","Nilai"],[["I","1"],["V","5"],["X","10"],["L","50"],["C","100"],["D","500"],["M","1.000"]]],
+ ["galeri","Angka di Sekitar Kita","hash",[["banknote","Uang","Rp15.000,00"],["clock","Waktu","pukul 13.45"],["ruler","Panjang","12 meter"],["scale","Berat","2,5 kilogram"],["map-pin","Alamat","Jalan Kenanga No. 7"],["book","Halaman","halaman 36"]]],
+ ["contoh","Bacaan: Data Museum","book-open",["Museum sekolah kami memiliki tiga ruang pamer. Koleksinya terdiri atas 25 foto, 12 wayang, dan 8 topeng.","Museum dibuka pukul 08.00. Sebanyak 150 siswa berkunjung pada bulan Mei."],"'Tiga' ditulis huruf. Angka rincian, waktu, dan jumlah yang panjang ditulis angka."]],
+ main:{judul:"Penulisan Ini Tepat?",pilihan:["Tepat","Keliru"],soal:[["Lima siswa membawa wayang.",0],["Harganya Rp. 2000,-.",1],["Acara mulai pukul 09.30.",0],["HUT ke 80 Republik Indonesia",1],["Ia lahir pada tahun 2015.",0]]}},
+
+{ tujuan:["Mengenali empat jenis kalimat","Memakai bahasa santun","Membuat papan imbauan"],
+ blok:[
+ ["tabel","Perbandingan Empat Jenis","table",["Jenis","Penanda","Contoh"],[["Perintah","-lah, kata kerja","Rapikanlah kursimu!"],["Ajakan","ayo, mari","Ayo membaca!"],["Harapan","semoga, harap","Semoga kamu berhasil."],["Larangan","jangan, dilarang","Jangan berlari!"],["Permintaan","tolong, mohon","Tolong tutup pintu."]]],
+ ["galeri","Situasi dan Kalimat yang Pas","messages-square",[["library","Perpustakaan","Harap tenang."],["trash-2","Taman","Buanglah sampah di tempatnya."],["camera-off","Ruang pamer","Dilarang memakai lampu kilat."],["users","Kerja bakti","Mari bekerja sama!"],["heart","Teman sakit","Semoga lekas sembuh."],["hand","Minta bantuan","Tolong pegang ini."]]],
+ ["contoh","Dialog di Museum","message-circle",["Petugas: \"Selamat datang. Silakan isi buku tamu.\"","Edo: \"Baik, Pak. Ayo, Beni, kita isi bersama!\"","Petugas: \"Mohon tidak menyentuh koleksi, ya.\"","Beni: \"Semoga koleksinya selalu terawat.\""],"Temukan satu perintah halus, ajakan, larangan santun, dan harapan."],
+ ["lipat","Ubah Menjadi Lebih Santun","wand-2",[["\"Diam!\"","\"Mohon tenang, ya.\""],["\"Pindah sana!\"","\"Boleh tolong bergeser sedikit?\""],["\"Jangan injak rumput!\"","\"Terima kasih sudah tidak menginjak rumput.\""],["\"Cepat antre!\"","\"Silakan antre dengan tertib.\""]]]],
+ main:{judul:"Jenis Kalimat Apa?",pilihan:["Perintah","Ajakan","Harapan","Larangan"],soal:[["Mari kita jaga candi!",1],["Simpanlah tasmu di loker!",0],["Dilarang mencoret dinding.",3],["Semoga acara berjalan lancar.",2],["Jangan membawa makanan.",3]]}},
+
+{ tujuan:["Menemukan informasi dengan cepat","Membaca jadwal dan harga","Membaca arah pada denah"],
+ blok:[
+ ["tabel","Cari Apa, Lihat Apa?","search",["Yang dicari","Kata kunci"],[["Harga","Rp, tiket, gratis"],["Waktu","buka, pukul, hari"],["Tempat","jalan, di, gedung"],["Kontak","hubungi, telepon"],["Larangan","dilarang, mohon tidak"]]],
+ ["tabel","Latihan: Jadwal Acara","calendar-clock",["Pukul","Kegiatan","Tempat"],[["08.00","Pembukaan","Halaman"],["09.00","Tur koleksi","Ruang Arca"],["10.00","Pentas tari","Pendopo"],["11.00","Membatik","Ruang Kain"],["12.00","Penutupan","Aula"]]],
+ ["langkah","Membaca Denah","compass",["Cari tanda arah utara.","Temukan posisimu, misalnya loket.","Cari ruang tujuan.","Baca legenda bila ada simbol.","Sebutkan jalurnya: lurus, belok kiri, atau kanan."]],
+ ["galeri","Simbol yang Sering Muncul","signpost",[["info","Informasi","Pusat bertanya."],["ticket","Loket","Tempat membeli tiket."],["log-out","Keluar","Jalan keluar."],["utensils","Kantin","Tempat makan."],["accessibility","Akses kursi roda","Jalur ramah disabilitas."],["cross","P3K","Pertolongan pertama."]]]],
+ main:{judul:"Pindai Jadwal Acara di Atas!",pilihan:["08.00","09.00","10.00","11.00"],soal:[["Pukul berapa pentas tari?",2],["Pukul berapa pembukaan?",0],["Kapan kegiatan membatik?",3],["Kapan tur koleksi?",1]]}},
+
+{ tujuan:["Mengenali unsur pengumuman","Memahami struktur","Menemukan informasi pokok"],
+ blok:[
+ ["tabel","Struktur dan Isinya","layout-list",["Bagian","Isi","Contoh"],[["Kepala","judul","PENGUMUMAN"],["Pembuka","salam","Dengan hormat,"],["Isi","apa, siapa, kapan, di mana","Lomba poster, kelas V, Rabu, aula"],["Penutup","harapan, terima kasih","Terima kasih."],["Kaki","tanggal, jabatan, nama","Ketua Panitia, Edo"]]],
+ ["contoh","Contoh Pengumuman Lengkap","newspaper",["PENGUMUMAN","Diberitahukan kepada seluruh siswa kelas V bahwa kunjungan ke museum akan dilaksanakan pada Kamis, 14 Januari, pukul 07.30. Peserta berkumpul di halaman sekolah.","Peserta wajib memakai seragam dan membawa alat tulis. Atas perhatiannya, kami ucapkan terima kasih.","Guru Kelas V"],"Jawab: kegiatan apa, untuk siapa, kapan, di mana, dan apa yang dibawa?"],
+ ["galeri","Macam Pengumuman","megaphone",[["clipboard","Tertulis","Ditempel di majalah dinding."],["mic","Lisan","Lewat pengeras suara."],["smartphone","Digital","Pesan grup sekolah."],["school","Sekolah","Jadwal, lomba, libur."],["home","Masyarakat","Kerja bakti, posyandu."],["search","Kehilangan","Ciri barang dan kontak."]]],
+ ["lipat","Apa Akibatnya Jika Hilang?","help-circle",[["Tidak ada waktu","Orang tidak tahu kapan harus datang."],["Tidak ada tempat","Peserta bisa tersesat."],["Tidak ada sasaran","Orang bingung siapa yang harus hadir."],["Tidak ada pembuat","Kebenarannya sulit dipastikan."]]]],
+ main:{judul:"Unsur Apa Ini?",pilihan:["Kegiatan","Sasaran","Waktu","Tempat"],soal:[["\"di ruang guru\"",3],["\"lomba membaca puisi\"",0],["\"bagi siswa kelas V\"",1],["\"Jumat, pukul 09.00\"",2]]}},
+
+{ tujuan:["Memilih bahasa sesuai pembaca","Menulis pengumuman resmi","Menyunting tulisan"],
+ blok:[
+ ["tabel","Resmi dan Tidak Resmi","columns-2",["Hal","Resmi","Tidak resmi"],[["Pembuat","lembaga, panitia","perorangan, teman"],["Bahasa","baku","santai dan sopan"],["Salam","Dengan hormat,","Halo, teman-teman!"],["Judul","PENGUMUMAN","Info Seru!"],["Penutup","tanda tangan dan jabatan","salam dan nama"]]],
+ ["tabel","Kata Baku","spell-check",["Tidak baku","Baku"],[["gak, nggak","tidak"],["udah","sudah"],["gimana","bagaimana"],["aja","saja"],["ijin","izin"],["jadual","jadwal"]]],
+ ["langkah","Langkah Menulis","pen-line",["Tentukan pembaca.","Kumpulkan data: apa, siapa, kapan, di mana.","Tulis judul singkat.","Susun salam, isi, dan penutup.","Periksa ejaan, huruf kapital, dan angka."]],
+ ["contoh","Contoh Tidak Resmi","message-circle",["Halo, Teman-Teman Regu Garuda!","Besok Sabtu kita latihan pionering di lapangan pukul 08.00. Bawa tongkat dan tali, ya.","Salam, Dayu"],"Santai, tetapi waktu, tempat, dan perlengkapan tetap jelas."]],
+ main:{judul:"Resmi atau Tidak Resmi?",pilihan:["Resmi","Tidak resmi"],soal:[["\"Diberitahukan kepada seluruh siswa ...\"",0],["\"Guys, jangan telat, ya!\"",1],["\"Atas perhatiannya, kami ucapkan terima kasih.\"",0],["\"Yuk, kumpul di rumahku!\"",1]]}},
+
+{ tujuan:["Merencanakan pameran","Menulis kartu koleksi","Menjadi pemandu"],
+ blok:[
+ ["tabel","Pembagian Peran","users",["Peran","Tugas","Kemampuan Bab 6"],[["Ketua","mengatur jadwal","menyusun rencana"],["Kurator","memilih koleksi","memahami sejarah"],["Penulis label","membuat kartu","kapital dan angka"],["Perancang","membuat denah","membaca denah"],["Humas","membuat pengumuman","menulis pengumuman"],["Pemandu","menjelaskan","berbicara santun"]]],
+ ["langkah","Alur Pengerjaan","route",["Pilih tema, misalnya mainan tradisional.","Kumpulkan benda dengan izin orang tua.","Cari tahu asal dan kegunaannya.","Tulis kartu dan buat denah.","Latihan, pamerkan, lalu refleksi."]],
+ ["galeri","Ide Koleksi","gallery-horizontal-end",[["shirt","Batik","Jelaskan motif dan asalnya."],["drama","Wayang","Sebutkan nama tokohnya."],["music","Angklung","Peragakan cara bunyinya."],["gamepad-2","Congklak","Ajak pengunjung mencoba."],["image","Foto lama","Ceritakan peristiwanya."],["coins","Uang lama","Catat tahun dan nilainya."]]],
+ ["contoh","Contoh Naskah Pemandu","mic",["\"Selamat datang di Museum Mini kelas V.\"","\"Benda ini disebut congklak. Permainan ini memakai papan berlubang dan biji-bijian.\"","\"Silakan bertanya. Mohon tidak memindahkan koleksi.\""],"Urutan pemandu: salam, nama benda, penjelasan, ajakan bertanya."]],
+ main:{judul:"Sikap Baik atau Tidak?",pilihan:["Baik","Tidak baik"],soal:[["Meminta izin sebelum membawa benda keluarga.",0],["Menertawakan koleksi teman.",1],["Mengembalikan benda pinjaman.",0],["Memegang koleksi tanpa izin.",1]]}},
+
+{ tujuan:["Mengingat seluruh materi","Menemukan bagian yang perlu diulang","Siap asesmen"],
+ blok:[
+ ["tabel","Peta Ringkas Bab 6","map",["Materi","Kunci","Contoh"],[["Teks kunjungan","ADiKSiMBa","Di mana kami berkunjung?"],["Huruf kapital","nama diri","Danau Toba"],["Angka","awal kalimat huruf","Dua puluh siswa"],["Kalimat","ayo, jangan, semoga","Ayo belajar!"],["Memindai","kata kunci","Rp, pukul"],["Pengumuman","unsur lengkap","apa, kapan, di mana"]]],
+ ["contoh","Bacaan Gabungan","book-open",["PENGUMUMAN","Ayo, hadiri Museum Mini kelas V pada Jumat, 20 Februari, pukul 09.00 di Aula SD Harapan.","Kami memamerkan 15 koleksi, termasuk batik Solo dan wayang. Mohon tidak menyentuh koleksi."],"Temukan: ajakan, larangan santun, nama geografi, angka, waktu, dan tempat."],
+ ["langkah","Strategi Mengerjakan Soal","target",["Baca pertanyaan lebih dulu.","Pindai kata kunci.","Coret pilihan yang jelas salah.","Periksa huruf kapital dan tanda baca.","Cek penjelasan setelah menjawab."]],
+ ["lipat","Ingatan Kilat","zap",[["Gagasan pokok itu apa?","Inti sebuah paragraf."],["Kapan 'bahasa' ditulis kecil?","Di tengah kalimat: bahasa Indonesia."],["Format uang?","Rp5.000,00"],["Penanda larangan?","jangan, dilarang"]]]],
+ main:{judul:"Tantangan Campuran",pilihan:["Benar","Salah"],soal:[["Kami mendaki Gunung Gede.",0],["25 wayang dipajang.",1],["'Semoga' menandai harapan.",0],["Memindai berarti membaca semua kata.",1],["Pengumuman perlu mencantumkan waktu.",0]]}}
+];
+
 /* ===================== DATA TOPIK ===================== */
 const TOPIK = [
 { judul:"Mengenal Sejarah Melalui Teks Kunjungan Museum", ikon:"landmark",
@@ -591,7 +708,7 @@ function keBeranda(){
     <section class="kartu"><h2 class="judul-bagian"><i data-lucide="bar-chart-3"></i> Rekap Nilai</h2>
       <div class="grid gap-2 md:grid-cols-2">${rekap}</div></section>
     <h2 class="judul-bagian"><i data-lucide="book-open"></i> Pilih Topik</h2>
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">${kartu}</section>`;
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">${kartu}</section>`;
   ikon(); window.scrollTo(0,0);
 }
 
@@ -620,34 +737,73 @@ function tandai(k){ const d = data(); d.tahap[topikAktif] = d.tahap[topikAktif] 
 function gambarAwal(t){
   $('isiTab').innerHTML = `
     <div class="kartu kasus"><h2 class="judul-bagian"><i data-lucide="search"></i> Studi Kasus</h2><p class="text-lg">${esc(t.kasus)}</p></div>
-    ${t.tanya.map((q,i)=>`<div class="kartu">
+    <div class="susun">${t.tanya.map((q,i)=>`<div class="kartu">
       <p class="font-extrabold text-lg">💡 Pemantik ${i+1}: ${esc(q[0])}</p>
       <textarea class="masukan mt-3" rows="2" placeholder="Tulis dugaanmu di sini (tidak dinilai)"></textarea>
       <button type="button" class="tombol toska mt-3" onclick="bukaJawab(${i})">Lihat Pembahasan / Temukan Jawabannya</button>
-      <div id="jawab${i}" class="sorot sembunyi mt-3">${esc(q[1])}</div></div>`).join('')}
+      <div id="jawab${i}" class="sorot sembunyi mt-3">${esc(q[1])}</div></div>`).join('')}</div>
     <button type="button" class="tombol merah w-full" onclick="keTab(1)">Lanjut ke Materi →</button>`;
 }
 function bukaJawab(i){ $('jawab'+i).classList.remove('sembunyi'); tandai('awal'); }
 
 /* ===================== TAHAP 2 ===================== */
+const judulBlok = (ik, j) => `<h2 class="judul-bagian"><i data-lucide="${ik}"></i> ${esc(j)}</h2>`;
+function blokHtml(b){
+  const [tipe, j, ik, isi, lain] = b;
+  let h = '';
+  if(tipe==='tabel') h = `<div class="gulung"><table class="tabel"><thead><tr>${isi.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${lain.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if(tipe==='langkah') h = `<ol class="langkah">${isi.map((x,i)=>`<li><span class="angka warna${i%4}">${i+1}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
+  if(tipe==='galeri') h = `<div class="galeri">${isi.map((x,i)=>`<div class="ubin warna${i%4}"><i data-lucide="${x[0]}"></i><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('')}</div>`;
+  if(tipe==='contoh') h = `<div class="lembar bacaan">${isi.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="sorot mt-3">🔎 ${esc(lain)}</div>`;
+  if(tipe==='lipat') h = `<div class="lipat">${isi.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')}</div>`;
+  return `<div class="kartu">${judulBlok(ik,j)}${h}</div>`;
+}
+
+/* Permainan singkat */
+let main = { no:0, skor:0, pilih:null };
+function gambarMain(){
+  const m = MATERI[topikAktif].main, el = $('arena');
+  if(!el) return;
+  if(main.no >= m.soal.length){
+    el.innerHTML = `<div class="tengah"><p class="text-5xl">🏅</p><p class="text-2xl font-black">${main.skor} dari ${m.soal.length} benar</p><button type="button" class="tombol toska" onclick="mulaiMain()">Main Lagi</button></div>`;
+    return;
+  }
+  const s = m.soal[main.no], sudah = main.pilih !== null;
+  el.innerHTML = `<p class="font-extrabold text-teal-700">Tantangan ${main.no+1} dari ${m.soal.length} • Benar: ${main.skor}</p>
+    <p class="papan-soal">${esc(s[0])}</p>
+    <div class="pilihan">${m.pilihan.map((p,i)=>`<button type="button" class="opsi justify-center ${sudah?(i===s[1]?'benar':i===main.pilih?'salah':'redup'):''}" ${sudah?'disabled':''} onclick="tebak(${i})">${esc(p)}</button>`).join('')}</div>
+    ${sudah?`<button type="button" class="tombol toska w-full mt-3" onclick="majuMain()">${main.pilih===s[1]?'🎉 Tepat! ':'Jawabannya: '+esc(m.pilihan[s[1]])+'. '}Lanjut →</button>`:''}`;
+}
+function mulaiMain(){ main = { no:0, skor:0, pilih:null }; gambarMain(); }
+function tebak(i){ if(main.pilih!==null) return; main.pilih = i; if(i===MATERI[topikAktif].main.soal[main.no][1]) main.skor++; gambarMain(); }
+function majuMain(){ main.no++; main.pilih = null; gambarMain(); }
+
 function gambarMateri(t){
   tandai('materi');
-  let h = `<div class="grid gap-4 md:grid-cols-3">${t.poin.map((p,i)=>`<div class="kartu"><span class="angka warna${i%4}">${i+1}</span><h3 class="font-extrabold text-lg mt-2">${esc(p[0])}</h3><p class="mt-1">${esc(p[1])}</p></div>`).join('')}</div>
-  <div class="sorot besar"><i data-lucide="lightbulb"></i><p>${esc(t.sorot)}</p></div>`;
+  const m = MATERI[topikAktif];
+  const b = m.blok.map(blokHtml);
+  const susun = (...x) => `<div class="susun">${x.join('')}</div>`;
+  let jelajah = '';
   if(t.jelajah){
     const j = t.jelajah;
-    h += `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="mouse-pointer-click"></i> ${esc(j.judul)}</h2>
-      <div class="jelajah ${j.tipe}">${j.tipe==='peta'?petaSvg():''}${j.bagian.map((b,i)=>`<button type="button" class="bagian" onclick="jelaskan(${i},this)">${j.tipe==='peta'?'📍 ':''}${esc(b[0])}</button>`).join('')}</div>
+    jelajah = `<div class="kartu">${judulBlok('mouse-pointer-click', j.judul)}
+      <div class="jelajah ${j.tipe}">${j.tipe==='peta'?petaSvg():''}${j.bagian.map((x,i)=>`<button type="button" class="bagian" onclick="jelaskan(${i},this)">${j.tipe==='peta'?'📍 ':''}${esc(x[0])}</button>`).join('')}</div>
       <div id="penjelasan" class="sorot mt-3" aria-live="polite">👆 Klik salah satu bagian di atas.</div></div>`;
   }
-  if(t.denah) h += denahHtml();
-  if(t.konverter) h += konverterHtml();
-  if(t.studio) h += studioHtml();
-  if(t.proyek) h += proyekHtml();
-  h += `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="repeat"></i> Kartu Bolak-Balik (klik kartunya)</h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-${t.kartu.length>3?4:3}">${t.kartu.map(k=>`<button type="button" class="balik" onclick="this.classList.toggle('terbuka')"><span class="dalam"><span class="depan">${esc(k[0])}<small>Klik untuk membalik</small></span><span class="belakang">${esc(k[1])}</span></span></button>`).join('')}</div></div>
+  const permainan = `<div class="kartu arena-kartu">${judulBlok('gamepad-2','Permainan: '+m.main.judul)}<div id="arena"></div></div>`;
+  const alat = [jelajah, t.denah?denahHtml():'', t.konverter?konverterHtml():''].filter(Boolean);
+  $('isiTab').innerHTML = `
+    <div class="tujuan"><b>🎯 Tujuan belajar:</b>${m.tujuan.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    <div class="susun tiga">${t.poin.map((p,i)=>`<div class="kartu"><span class="angka warna${i%4}">${i+1}</span><h3 class="font-extrabold text-lg mt-2">${esc(p[0])}</h3><p class="mt-1">${esc(p[1])}</p></div>`).join('')}</div>
+    <div class="sorot besar"><i data-lucide="lightbulb"></i><p>${esc(t.sorot)}</p></div>
+    ${susun(b[0], b[1])}
+    ${alat.length?susun(...alat):''}
+    ${t.studio?studioHtml():''}
+    ${t.proyek?proyekHtml():''}
+    ${susun(b[2], b[3])}
+    ${susun(permainan, `<div class="kartu">${judulBlok('repeat','Kartu Bolak-Balik')}<div class="deret-balik">${t.kartu.map(k=>`<button type="button" class="balik" onclick="this.classList.toggle('terbuka')"><span class="dalam"><span class="depan">${esc(k[0])}<small>Klik untuk membalik</small></span><span class="belakang">${esc(k[1])}</span></span></button>`).join('')}</div></div>`)}
     <button type="button" class="tombol merah w-full" onclick="keTab(2)">Lanjut ke Kuis →</button>`;
-  $('isiTab').innerHTML = h;
+  mulaiMain();
   if(t.studio) buatPengumuman();
 }
 function jelaskan(i, el){
@@ -669,7 +825,7 @@ const RUANG = [
 ];
 function denahHtml(){
   return `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="map-pinned"></i> Klik ruang pada denah</h2>
-  <svg viewBox="0 0 440 260" class="w-full max-w-2xl mx-auto">${RUANG.map((r,i)=>`<g class="ruang" tabindex="0" onclick="ruang(${i})" onkeydown="if(event.key==='Enter')ruang(${i})"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="10" fill="${r[4]}" stroke="#334155" stroke-width="2"/><text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">${r[5]}</text></g>`).join('')}
+  <svg viewBox="0 0 440 260" class="denah-svg">${RUANG.map((r,i)=>`<g class="ruang" tabindex="0" onclick="ruang(${i})" onkeydown="if(event.key==='Enter')ruang(${i})"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="10" fill="${r[4]}" stroke="#334155" stroke-width="2"/><text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">${r[5]}</text></g>`).join('')}
   <g transform="translate(408 50)"><circle r="24" fill="#fff" stroke="#0f766e" stroke-width="2"/><path d="M0 -18L7 4L0 0L-7 4Z" fill="#dc2626"/><text y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">U</text></g></svg>
   <div id="infoRuang" class="sorot mt-3">👆 Klik sebuah ruang. Arah utara (U) ada di atas.</div></div>`;
 }
