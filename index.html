@@ -954,7 +954,8 @@ function ulangi(){ kuisBaru(topikAktif); gambarTopik(); }
 muat();
 $('logoAtas').src = $('logoLogin').src;
 $('inputNama').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); masuk(); } });
-if(memori.aktif) keBeranda();
+/* Setiap link dibuka lagi, selalu mulai dari halaman awal. Nilai tetap tersimpan per nama. */
+window.addEventListener('pageshow', e => { if(e.persisted){ if(window.Swal) Swal.close(); keluar(); } });
 ikon();
 
 </script>
