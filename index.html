@@ -98,6 +98,24 @@
   .deret-balik{flex:1;display:flex;flex-wrap:wrap;gap:.75rem}
   .deret-balik .balik{flex:1 1 12rem;width:auto}
   .denah-svg{width:100%;flex:1;min-height:14rem}
+  /* surat */
+  .surat-dua>:first-child{flex:3 1 min(100%,32rem)}
+  .surat-dua>:last-child{flex:2 1 min(100%,22rem)}
+  .surat{container-type:inline-size;background:#fffefa;border:1px solid #d6d3d1;border-radius:.5rem;padding:clamp(.6rem,3%,2rem);box-shadow:0 10px 24px -16px rgba(15,23,42,.4);font-family:"Times New Roman",Tinos,serif;line-height:1.45;font-size:1.05rem;display:flex;flex-direction:column;gap:.45rem}
+  .surat .blok{display:flex;flex-direction:column;text-align:left;font:inherit;padding:.3rem .5rem;border:2px solid transparent;border-radius:.5rem;overflow-wrap:anywhere}
+  .surat .blok:hover{border-color:#14b8a6}.surat .blok.dipilih{background:#ccfbf1;border-color:#0f766e}
+  .surat .kop{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:5px double #111;border-radius:0;padding-bottom:.6rem}
+  .kop-besar{font-weight:700;font-size:1.08em}.kop-sekolah{font-weight:700;font-size:1.3em}.kop-kecil{font-size:.85em}
+  .rinci{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:.5rem;row-gap:.15rem;width:100%}
+  .blok .paragraf{display:block;text-align:justify}
+  .paragraf+.rinci{margin-top:.4rem;padding-left:1.25rem}
+  .surat .pengesahan{align-self:flex-end;min-width:min(100%,16rem)}
+  .ttd{padding:1rem 0;color:#57534e;font-style:italic}
+  .surat.pribadi{flex:1;justify-content:space-between;font-family:Nunito,sans-serif;font-weight:600;font-size:1rem}
+  .kanan{text-align:right}
+  .surat-dua .gulung{flex:none}
+  .surat.pribadi{font-size:1.1rem;line-height:1.7}
+  @container (max-width:30rem){.blok .paragraf{text-align:left}.paragraf+.rinci{padding-left:0}.rinci{font-size:.92em}}
   .balik{perspective:1000px;display:block;width:100%}
   .dalam{display:grid;transform-style:preserve-3d;transition:transform .5s;height:100%}
   .depan,.belakang{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1rem;padding:1rem;min-height:9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;font-weight:800;text-align:center}
@@ -778,6 +796,53 @@ function mulaiMain(){ main = { no:0, skor:0, pilih:null }; gambarMain(); }
 function tebak(i){ if(main.pilih!==null) return; main.pilih = i; if(i===MATERI[topikAktif].main.soal[main.no][1]) main.skor++; gambarMain(); }
 function majuMain(){ main.no++; main.pilih = null; gambarMain(); }
 
+/* Contoh surat resmi dan tidak resmi (Topik 8) */
+const BAGIAN_SURAT = [
+  'KOP SURAT: nama dan alamat lembaga pengirim. Surat pribadi tidak memakainya.',
+  'NOMOR, LAMPIRAN, HAL: identitas surat. Tanda (-) berarti tidak ada lampiran.',
+  'ALAMAT TUJUAN: menunjukkan siapa penerima surat.',
+  'SALAM PEMBUKA: sapaan resmi dan santun.',
+  'ISI: alasan mengundang, lalu hari, waktu, tempat, dan acara.',
+  'PENUTUP: harapan dan ucapan terima kasih.',
+  'BAGIAN PENGESAHAN: tempat dan tanggal, jabatan, tanda tangan, stempel, nama, dan NIP.'
+];
+function bagianSurat(i, el){
+  el.closest('.surat').querySelectorAll('.blok').forEach(b=>b.classList.remove('dipilih'));
+  el.classList.add('dipilih'); $('infoSurat').textContent = BAGIAN_SURAT[i];
+}
+function suratHtml(){
+  const b = (i, isi, kelas='') => `<button type="button" class="blok ${kelas}" onclick="bagianSurat(${i},this)">${isi}</button>`;
+  const baris = x => `<span class="rinci">${x.map(r=>`<span>${r[0]}</span><span>:</span><span>${r[1]}</span>`).join('')}</span>`;
+  return `<div class="susun surat-dua">
+  <div class="kartu">${judulBlok('mail','Contoh Surat Resmi (klik setiap bagian)')}
+    <div class="surat">
+      ${b(0,'<span class="kop-besar">PEMERINTAH KABUPATEN TUBAN</span><span class="kop-besar">DINAS PENDIDIKAN</span><span class="kop-sekolah">SD NEGERI 1 HARAPAN JAYA</span><span class="kop-kecil">Jl. Pahlawan No. 15, Tuban, Jawa Timur 62311</span><span class="kop-kecil">Telepon: (0356) 123456 | Email: sdn1harapanjaya@sch.id</span>','kop')}
+      ${b(1,baris([['Nomor','421/048/SDN.1/XII/2026'],['Lampiran','-'],['Hal','<b>Undangan Pengambilan Rapor Semester Ganjil</b>']]))}
+      ${b(2,'Yth. Bapak/Ibu Wali Murid Kelas V<br>SD Negeri 1 Harapan Jaya<br>di tempat')}
+      ${b(3,'Dengan hormat,')}
+      ${b(4,'<span class="paragraf">Sehubungan dengan berakhirnya kegiatan belajar mengajar Semester Ganjil Tahun Ajaran 2026/2027, kami mengundang Bapak/Ibu untuk hadir pada:</span>'+baris([['Hari, tanggal','Sabtu, 2 Januari 2027'],['Waktu','08.00 WIB s.d. selesai'],['Tempat','Ruang Kelas V SD Negeri 1 Harapan Jaya'],['Acara','Pembagian Rapor dan Evaluasi Belajar Siswa']]))}
+      ${b(5,'<span class="paragraf">Mengingat pentingnya acara ini, kami mohon Bapak/Ibu hadir tepat waktu. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</span>')}
+      ${b(6,'<span>Tuban, 27 Desember 2026</span><span>Kepala Sekolah,</span><span class="ttd">(ttd + stempel)</span><b><u>Drs. Budi Santoso, M.Pd.</u></b><span>NIP 19720510 199803 1 004</span>','pengesahan')}
+    </div>
+    <div id="infoSurat" class="sorot mt-3" aria-live="polite">👆 Klik bagian surat untuk mengetahui fungsinya.</div>
+    <p class="text-sm text-slate-500 mt-2">Contoh untuk latihan belajar.</p>
+  </div>
+  <div class="kartu">${judulBlok('send','Contoh Surat Tidak Resmi')}
+    <div class="surat pribadi">
+      <p class="kanan">Tuban, 27 Desember 2026</p>
+      <p>Untuk sahabatku, Dayu,</p>
+      <p>Halo, Dayu! Apa kabar? Semoga kamu sehat selalu.</p>
+      <p>Sabtu, 9 Januari nanti, aku mau mengajakmu melihat Museum Mini di kelasku. Acaranya mulai pukul 09.00. Ada wayang dan batik, lo!</p>
+      <p>Datang, ya. Aku tunggu di depan gerbang sekolah.</p>
+      <p class="kanan">Salam hangat,<br><br>Lani</p>
+    </div>
+    <div class="sorot mt-3">🔎 Tanpa kop dan nomor surat. Bahasanya akrab, tetapi tetap sopan.</div>
+    <div class="gulung mt-3"><table class="tabel"><thead><tr><th>Bagian</th><th>Resmi</th><th>Tidak resmi</th></tr></thead><tbody>
+      <tr><td>Kop surat</td><td>ada</td><td>tidak ada</td></tr><tr><td>Nomor dan hal</td><td>ada</td><td>tidak ada</td></tr>
+      <tr><td>Bahasa</td><td>baku</td><td>santai</td></tr><tr><td>Penutup</td><td>jabatan, tanda tangan</td><td>salam dan nama</td></tr></tbody></table></div>
+  </div></div>`;
+}
+
 function gambarMateri(t){
   tandai('materi');
   const m = MATERI[topikAktif];
@@ -796,6 +861,7 @@ function gambarMateri(t){
     <div class="tujuan"><b>🎯 Tujuan belajar:</b>${m.tujuan.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
     <div class="susun tiga">${t.poin.map((p,i)=>`<div class="kartu"><span class="angka warna${i%4}">${i+1}</span><h3 class="font-extrabold text-lg mt-2">${esc(p[0])}</h3><p class="mt-1">${esc(p[1])}</p></div>`).join('')}</div>
     <div class="sorot besar"><i data-lucide="lightbulb"></i><p>${esc(t.sorot)}</p></div>
+    ${topikAktif===7?suratHtml():''}
     ${susun(b[0], b[1])}
     ${alat.length?susun(...alat):''}
     ${t.studio?studioHtml():''}
