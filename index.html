@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Digital Bahasa Indonesia Kelas 5 - Cinta Indonesia | S.R.L Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  html{font-size:16px}
+  @media (min-width:1600px){html{font-size:19px}}
+  @media (min-width:2500px){html{font-size:25px}}
+  body{font-family:Nunito,system-ui,sans-serif;background:#F8FAFC;color:#0f172a;min-height:100vh}
+  .sembunyi{display:none!important}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,.ruang:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+  [data-lucide],svg.lucide{width:1.4em;height:1.4em;flex:none}
+  .kartu{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;box-shadow:0 8px 24px -14px rgba(15,23,42,.3)}
+  .tombol{border-radius:.85rem;padding:.75rem 1.25rem;font-weight:800;border:2px solid transparent;min-height:3rem;transition:transform .15s,filter .15s}
+  .tombol:hover{transform:scale(1.02);filter:brightness(1.05)}
+  .tombol.kecil{min-height:2.5rem;padding:.35rem .8rem}
+  .toska{background:#0f766e;color:#fff}.merah{background:#c8323c;color:#fff}.putih{background:#fff;color:#0f766e;border-color:#0f766e}
+  .masukan{display:block;width:100%;border:2px solid #cbd5e1;border-radius:.75rem;padding:.7rem .9rem;background:#fff;font-weight:600}
+  .judul-bagian{display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:900;margin-bottom:.75rem;color:#115e59}
+  .sapaan{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;color:#fff;border-radius:1.25rem;padding:1.5rem;background:linear-gradient(120deg,#0f766e,#1d4ed8);border-bottom:8px solid #e5484d}
+  .statistik{display:flex;gap:.75rem;flex-wrap:wrap}
+  .statistik div{background:#fff;color:#0f172a;border-radius:.9rem;padding:.6rem 1rem;text-align:center;min-width:6rem}
+  .statistik b{display:block;font-size:1.6rem;font-weight:900}.statistik span{font-size:.8rem;font-weight:700}
+  .baris-rekap{display:flex;justify-content:space-between;align-items:center;gap:.75rem;text-align:left;padding:.6rem .8rem;border-radius:.75rem;background:#f1f5f9;font-weight:700;font-size:.9rem}
+  .baris-rekap:hover{background:#ccfbf1}
+  .lencana{border-radius:99px;padding:.1rem .7rem;font-weight:900;white-space:nowrap}
+  .lencana.hijau{background:#bbf7d0;color:#14532d}.lencana.kuning{background:#fde68a;color:#78350f}.lencana.abu{background:#e2e8f0;color:#475569}
+  .kartu-topik{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;text-align:left;transition:transform .2s}
+  .kartu-topik:hover{transform:scale(1.03);border-color:#14b8a6}
+  .bulat{display:inline-flex;align-items:center;justify-content:center;width:3.25rem;height:3.25rem;border-radius:1rem;flex:none}
+  .bulat.besar{width:4.25rem;height:4.25rem;font-size:1.3rem}
+  .angka{display:inline-flex;width:2.25rem;height:2.25rem;border-radius:99px;align-items:center;justify-content:center;font-weight:900}
+  .warna0{background:#ccfbf1;color:#0f766e}.warna1{background:#dbeafe;color:#1d4ed8}.warna2{background:#fee2e2;color:#b91c1c}.warna3{background:#fef3c7;color:#92400e}
+  .kepala-topik{display:flex;gap:1rem;align-items:center}
+  .stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .stepper button{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;border:2px solid #cbd5e1;border-radius:.9rem;padding:.6rem .35rem;font-weight:800;font-size:.9rem;line-height:1.2}
+  .stepper button.aktif{background:#0f766e;border-color:#0f766e;color:#fff}
+  .nomor{display:inline-flex;width:1.6rem;height:1.6rem;border-radius:99px;background:#e2e8f0;color:#0f172a;align-items:center;justify-content:center;flex:none}
+  .kasus{border-left:8px solid #e5484d}
+  .sorot{background:#ecfeff;border:2px dashed #14b8a6;border-radius:.9rem;padding:.85rem 1rem;font-weight:700}
+  .sorot.besar{display:flex;gap:.75rem;align-items:center;background:#fffbeb;border-color:#f59e0b;font-size:1.15rem}
+  .jelajah{display:flex;flex-direction:column;gap:.5rem}
+  .jelajah .bagian{background:#fff;border:2px solid #cbd5e1;border-radius:.75rem;padding:.7rem 1rem;font-weight:700;text-align:left;transition:transform .15s}
+  .jelajah .bagian:hover{transform:scale(1.01);border-color:#0f766e}
+  .jelajah .bagian.dipilih{background:#ccfbf1;border-color:#0f766e}
+  .jelajah.kata{flex-direction:row;flex-wrap:wrap;font-size:1.2rem}
+  .jelajah.papan{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+  .jelajah.papan .bagian{background:#fef3c7;border-color:#b45309;text-align:center;min-height:5rem}
+  .jelajah.brosur{border:4px solid #1d4ed8;border-radius:1rem;padding:.75rem;background:#eff6ff;max-width:36rem;margin:auto;text-align:center}
+  .jelajah.brosur .bagian,.jelajah.surat .bagian:first-child{text-align:center}
+  .jelajah.surat{max-width:40rem;margin:auto;background:#fffdf5;border:1px solid #d6d3d1;padding:1rem;border-radius:.5rem}
+  .jelajah.peta{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .peta-svg{width:100%;max-width:42rem;margin:0 auto}
+  .ruang{cursor:pointer}.ruang:hover rect{stroke:#0f766e;stroke-width:5}
+  .lembar{background:#fffdf5;border:2px solid #d6d3d1;border-radius:.75rem;padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;overflow-wrap:anywhere}
+  .label-koleksi{border:6px double #b45309;text-align:center;justify-content:center}
+  .cek{display:flex;gap:.75rem;align-items:center;background:#f1f5f9;border-radius:.75rem;padding:.75rem;font-weight:700;cursor:pointer}
+  .cek input{width:1.35rem;height:1.35rem;accent-color:#0f766e;flex:none}
+  .cek input:checked+span{text-decoration:line-through;color:#0f766e}
+  .balik{perspective:1000px;display:block;width:100%}
+  .dalam{display:grid;transform-style:preserve-3d;transition:transform .5s;height:100%}
+  .depan,.belakang{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1rem;padding:1rem;min-height:9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;font-weight:800;text-align:center}
+  .depan{background:#dbeafe;border:2px solid #60a5fa}
+  .depan small{font-weight:600;color:#1e40af}
+  .belakang{background:#dcfce7;border:2px solid #22c55e;transform:rotateY(180deg)}
+  .balik.terbuka .dalam{transform:rotateY(180deg)}
+  .bar{height:.75rem;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:.5rem}
+  .bar div{height:100%;background:linear-gradient(90deg,#14b8a6,#2563eb);transition:width .3s}
+  .opsi{display:flex;gap:.75rem;align-items:center;text-align:left;border:2px solid #cbd5e1;border-radius:1rem;padding:.85rem 1rem;background:#fff;font-weight:700;min-height:3.75rem;transition:transform .15s}
+  .opsi:not(:disabled):hover{transform:scale(1.02);border-color:#0f766e;background:#f0fdfa}
+  .opsi:disabled{cursor:default}
+  .huruf{display:inline-flex;width:2.2rem;height:2.2rem;border-radius:.6rem;background:#e2e8f0;align-items:center;justify-content:center;font-weight:900;flex:none}
+  .opsi.benar{background:#dcfce7;border-color:#16a34a}.opsi.benar .huruf{background:#16a34a;color:#fff}
+  .opsi.salah{background:#fee2e2;border-color:#dc2626}.opsi.salah .huruf{background:#dc2626;color:#fff}
+  .opsi.redup{opacity:.55}
+  .umpan{margin-top:1rem;border-radius:.9rem;padding:1rem;border-left:8px solid}
+  .umpan.benar{background:#f0fdf4;border-color:#16a34a}.umpan.salah{background:#fef2f2;border-color:#dc2626}
+  .skor{width:10rem;height:10rem;margin:1rem auto;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:900;background:#fef3c7;border:10px solid #f59e0b}
+  .skor.lulus{background:#dcfce7;border-color:#16a34a}
+  .logo{height:4rem;width:auto}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===================== HALAMAN LOGIN ===================== -->
+<div id="halLogin" class="min-h-screen flex flex-col">
+  <header class="flex items-center gap-3 p-4">
+    <!-- LOGO S.R.L COURSE: sudah ditanam (Base64). Untuk mengganti, ubah isi src="..." di bawah
+         menjadi "logo.png" atau link logo baru. Logo di bagian atas aplikasi ikut berubah. -->
+    <img id="logoLogin" class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAAEUCAMAAABuytMUAAABIFBMVEWenaOVodinp6daWlpXX6Pf1t2WlpZoZWXcICoqKiopUK9tbW3poKNWbNfgXGKZmJgwTNhzi9SsxuYfGhnKysoTod7a2tpfwunPz89CPDslJX3cO0Rtg7gPLNkXJpDkeoLsvMKAe3tEQD55eXnYwLyEf4CDgH4oKCg8QzxEP0RVVaqAeH6/v3+BgX+/v8D/v7/Bv78AAAD8/f0CounmISoaRLEhO+0cQcccPNMAnOYxMosyKikgPdwYR53o5+snKIT///8QOq8DAgLY19ckQ9Jux+rN6fV+fn7Hx8wpq+NNueYbN+eR1e7mGiTQ1+y04/M3suasuNapqam+vr7Z8virte4VLfALPJYkHBzjFB24t7c5NDPHx8dMZsyl3PBMR0dEald4AAAAYHRSTlPw/p4i/+5o//8i/1n///8f///+/6r/c/8O/////////////4b///9LIjQDVwRoqASpAP7///////////////z/Av//9////wP4////////////AwT////////8/9D///8Bk0lmAAA4NklEQVR42u2dC0MaybaoCxGIKBMemsSZzGvvfc6573vBqDCaHkjzaF+giIkBlf//L+6qd1V3V3c1III7dc6eGKLY9Ner1nsVqr7G1WtWsw+u63obW9XbV/kJq+hVcqtWN2p0udvV5g9w68Ntt8aXk32d5NBr5LaFasraqDZ7P8Ct/rqtpjNU1nZ2OLlq7we4VV8fqtsewZX55c2bnyi53Wp1+APcai8wJ13K7c3Vp0+cHNp6dTKHXh03h6Dawdw+fbr6if41k66+/QFuld035gbsvPlE19VPmdfpFrwmcGnhvu1ccW6fvr9hpsorI/eKwA0Ft5+4vBF2b3Zeo0OHXpP79kAJ/fT906cQcq/LLUCvyH3zQrnBUsilf4BbOW7MDfjl+6crP7nv3C14PTKHXo3bTbn98SZAjZKjbsFD+rVkC9Drc98M5IRb8OEHuNXhJty3UGqE3JvX5dCh15R923nzybxemVuAXhE34r5dxZLDeZ4f4FbB7WbZt6AbEOEW9H6Ae2k3wOB2h5P76dU4dOi1uG823KRbsP4yh16H+5Z5Y8VNcejWvfwLvabsm83iGTpvzTN0aL2LJ2tJuQG5X16FQ4deu/sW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" alt="Logo S.R.L Course">
+    <span class="text-2xl font-black text-blue-800">S.R.L Course</span>
+  </header>
+
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 pb-6 grid gap-8 items-center lg:grid-cols-5">
+    <div class="lg:col-span-3 order-2 lg:order-1">
+      <svg viewBox="0 0 720 500" class="w-full h-auto" role="img" aria-label="Anak SD Indonesia berkunjung ke museum dengan bendera Merah Putih"><rect width="720" height="500" rx="28" fill="#dff3ff"/><circle cx="640" cy="75" r="38" fill="#fcd34d"/><g fill="#fff"><ellipse cx="150" cy="70" rx="55" ry="18"/><circle cx="136" cy="60" r="20"/><circle cx="168" cy="64" r="16"/></g><g fill="#fff"><ellipse cx="470" cy="55" rx="55" ry="18"/><circle cx="456" cy="45" r="20"/><circle cx="488" cy="49" r="16"/></g><path d="M0 340Q110 215 230 330T480 320T720 290V500H0Z" fill="#9bd7b0"/><path d="M0 390Q360 340 720 390V500H0Z" fill="#6cc08b"/><g transform="translate(170 120)"><path d="M0 90L150 0L300 90Z" fill="#c8323c"/><path d="M38 80L150 14L262 80Z" fill="#fef3c7"/><rect x="10" y="90" width="280" height="26" fill="#fff" stroke="#cbd5e1"/><text x="150" y="109" text-anchor="middle" font-size="19" font-weight="900" fill="#0f766e">MUSEUM INDONESIA</text><rect x="22" y="116" width="256" height="134" fill="#fff7e6"/><rect x="34" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="84" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="194" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><rect x="244" y="120" width="22" height="126" fill="#fff" stroke="#d6d3d1" stroke-width="2"/><path d="M124 250v-78q26-30 52 0v78z" fill="#0f766e"/><rect x="6" y="246" width="288" height="14" fill="#cbd5e1"/><rect x="-6" y="260" width="312" height="14" fill="#94a3b8"/><circle cx="150" cy="56" r="17" fill="#f59e0b"/></g><g transform="translate(530 205)" fill="#8b8f98" stroke="#5b606b" stroke-width="2"><rect x="0" y="140" width="160" height="30"/><rect x="18" y="112" width="124" height="28"/><rect x="36" y="86" width="88" height="26"/><path d="M52 86Q52 40 80 34Q108 40 108 86Z"/><rect x="73" y="12" width="14" height="24"/><path d="M6 140q14-32 28 0zM126 140q14-32 28 0z"/><path d="M68 86v-18q12-14 24 0v18z" fill="#4b5563"/></g><rect x="92" y="72" width="8" height="320" rx="4" fill="#64748b"/><circle cx="96" cy="70" r="9" fill="#f59e0b"/><path d="M100 84Q132 70 164 84T228 84V112Q196 126 164 112T100 112Z" fill="#dc2626"/><path d="M100 112Q132 98 164 112T228 112V140Q196 154 164 140T100 140Z" fill="#fff" stroke="#cbd5e1"/><g transform="translate(150 335) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e0a578" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#e0a578" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e0a578"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(262 348) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#f0bd92" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#f0bd92" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-32 4C-32-38 32-38 32 4C32 30 38 46 24 54Q0 40-24 54C-38 46-32 30-32 4Z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#f0bd92"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(455 345) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#c98d63" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 68h48l12 40h-72z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q40 56 36 80" fill="none" stroke="#c98d63" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><path d="M-30 2C-34-36 34-36 30 2L38 34Q24 38 22 20H-22Q-24 38-38 34Z" fill="#2b2118"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#c98d63"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(568 338) scale(1.0)"><ellipse cx="0" cy="142" rx="42" ry="7" fill="#0f172a" opacity=".12"/><path d="M-14 100V134M14 100V134" stroke="#e8b185" stroke-width="11" stroke-linecap="round"/><path d="M-23 137h17M6 137h17" stroke="#1f2937" stroke-width="10" stroke-linecap="round"/><path d="M-24 74h48v34H5l-5-14-5 14h-19z" fill="#c8323c"/><path d="M-22 38Q-40 56 -36 80M22 38Q50 30 52 6" fill="none" stroke="#e8b185" stroke-width="10" stroke-linecap="round"/><path d="M-24 34Q0 24 24 34V80H-24z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M-5 32h10l3 30-8 8-8-8z" fill="#c8323c"/><ellipse cx="0" cy="4" rx="24" ry="25" fill="#e8b185"/><path d="M-25 2C-30-34 30-36 25 2C14-12-4-16-25 2Z" fill="#2b2118"/><path d="M-27-13Q0-42 27-13Z" fill="#c8323c"/><path d="M-27-13h36q14 0 20 7H-4z" fill="#a61b29"/><circle cx="-9" cy="4" r="3.2" fill="#1f2937"/><circle cx="9" cy="4" r="3.2" fill="#1f2937"/><path d="M-9 14Q0 23 9 14" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><circle cx="-15" cy="12" r="4" fill="#f87171" opacity=".45"/><circle cx="15" cy="12" r="4" fill="#f87171" opacity=".45"/></g><g transform="translate(360 455)"><rect x="-55" y="-24" width="110" height="44" rx="10" fill="#fff" stroke="#c8323c" stroke-width="3"/><text y="5" text-anchor="middle" font-size="18" font-weight="900" fill="#c8323c">Cinta RI ♥</text></g></svg>
+    </div>
+    <div class="lg:col-span-2 order-1 lg:order-2 kartu" style="border-top:8px solid #e5484d">
+      <p class="font-extrabold text-teal-700">Bahasa Indonesia • Kelas 5 SD</p>
+      <h1 class="text-3xl md:text-4xl font-black leading-tight mt-1">Bab 6<br><span class="text-red-600">Cinta Indonesia</span></h1>
+      <p class="mt-2 text-slate-600">Buku Digital Interaktif: 10 topik, materi seru, dan kuis.</p>
+      <label for="inputNama" class="block font-extrabold mt-5 mb-2">Nama Pengguna (Siswa)</label>
+      <input id="inputNama" class="masukan text-lg" maxlength="30" autocomplete="off" placeholder="Tulis nama lengkapmu">
+      <button type="button" class="tombol merah w-full mt-4 text-lg" onclick="masuk()">Mulai Belajar 🚀</button>
+    </div>
+  </main>
+
+  <footer class="text-center py-4 bg-teal-800 text-white font-bold">Dibuat oleh: AHMAD SHOLEH, S.Pd.</footer>
+</div>
+
+<!-- ===================== HALAMAN APLIKASI ===================== -->
+<div id="halAplikasi" class="sembunyi min-h-screen flex flex-col">
+  <header class="sticky top-0 z-20 bg-white border-b-4 border-red-500 shadow-sm">
+    <div class="max-w-[100rem] mx-auto flex flex-wrap items-center gap-2 px-3 py-2">
+      <img id="logoAtas" class="h-11 w-auto" alt="Logo S.R.L Course">
+      <span class="font-black text-blue-800">S.R.L Course</span>
+      <span id="namaAtas" class="ml-auto font-extrabold truncate max-w-[9rem] sm:max-w-xs"></span>
+      <span class="basis-full sm:hidden"></span>
+      <button type="button" class="tombol putih text-sm kecil flex-1 sm:flex-none" onclick="keluar()">Ganti Siswa</button>
+      <button type="button" id="tombolKembali" class="tombol toska text-sm kecil flex-[2] sm:flex-none sembunyi" onclick="keBeranda()">← Kembali ke Daftar Topik</button>
+    </div>
+  </header>
+  <main id="isi" class="flex-1 w-full max-w-[100rem] mx-auto p-4 space-y-5"></main>
+  <footer class="text-center py-4 bg-teal-800 text-white font-bold">Dibuat oleh: AHMAD SHOLEH, S.Pd.</footer>
+</div>
+
+<script>
+/* BANK SOAL. Format: [pertanyaan, jawaban BENAR, salah 1, salah 2, salah 3, penjelasan]. Urutan pilihan diacak otomatis. */
+const BANK = [];
+
+/* TOPIK 1: Sejarah melalui teks kunjungan */
+BANK[0] = [
+["Teks yang menceritakan pengalaman saat berkunjung ke museum atau tempat wisata disebut teks ...","laporan kunjungan","resep masakan","surat undangan","iklan barang","Teks kunjungan menceritakan apa yang dilihat, didengar, dan dipelajari selama berkunjung."],
+["Tempat untuk menyimpan, merawat, dan memamerkan benda bersejarah adalah ...","museum","pasar","terminal","bioskop","Museum bertugas menyimpan, merawat, dan memamerkan koleksi agar bisa dipelajari."],
+["Benda-benda yang dipamerkan di museum disebut ...","koleksi","dagangan","hiasan kelas","perlengkapan","Kumpulan benda yang disimpan dan dipamerkan museum disebut koleksi."],
+["Orang yang bertugas menjelaskan koleksi kepada pengunjung disebut ...","pemandu","penjual karcis","petugas parkir","pengemudi","Pemandu mendampingi pengunjung dan menjelaskan sejarah koleksi."],
+["Kata tanya untuk mengetahui LOKASI kunjungan adalah ...","di mana","siapa","kapan","mengapa","'Di mana' menanyakan tempat."],
+["\"Pada hari Sabtu, siswa kelas V berkunjung ke museum.\" Kalimat tersebut menjawab pertanyaan ...","kapan kunjungan dilakukan","mengapa museum dibangun","bagaimana bentuk koleksi","berapa harga karcis","Keterangan 'pada hari Sabtu' menunjukkan waktu."],
+["Museum Sumpah Pemuda mengingatkan kita pada peristiwa yang terjadi tanggal ...","28 Oktober 1928","17 Agustus 1945","20 Mei 1908","10 November 1945","Sumpah Pemuda diikrarkan pada 28 Oktober 1928."],
+["Candi Borobudur berada di Provinsi ...","Jawa Tengah","Jawa Barat","Bali","Sumatra Utara","Candi Borobudur terletak di Magelang, Jawa Tengah."],
+["Sikap yang tepat saat berada di museum adalah ...","memperhatikan penjelasan pemandu dengan tenang","menyentuh semua koleksi","berlari di ruang pamer","makan di depan lemari pajangan","Tenang dan tertib membuat koleksi aman dan penjelasan terdengar."],
+["Mengapa pengunjung biasanya dilarang menyentuh koleksi?","Agar koleksi tidak rusak","Agar pengunjung cepat pulang","Agar ruangan tampak luas","Agar pemandu tidak bekerja","Benda bersejarah rapuh; sentuhan dapat merusaknya."],
+["Gagasan pokok sebuah paragraf adalah ...","hal utama yang dibicarakan dalam paragraf","kata terakhir dalam paragraf","nama penulis teks","jumlah kalimat dalam paragraf","Gagasan pokok adalah inti yang dijelaskan oleh kalimat-kalimat lain."],
+["\"Museum itu menyimpan banyak arca. Ada arca batu, arca perunggu, dan arca kayu.\" Gagasan pokoknya adalah ...","Museum menyimpan banyak arca","Arca kayu sangat ringan","Batu mudah ditemukan","Perunggu berwarna gelap","Kalimat kedua hanya merinci kalimat pertama, jadi kalimat pertama adalah intinya."],
+["Sebelum menulis teks kunjungan, hal yang paling membantu adalah ...","mencatat informasi penting selama kunjungan","mengarang tanpa melihat apa pun","menyalin tulisan teman","menunggu setahun","Catatan membuat tulisan lengkap dan sesuai kenyataan."],
+["Manakah yang merupakan FAKTA?","Monumen Nasional berada di Jakarta.","Museum itu tempat paling seru.","Menurutku arca itu lucu.","Sepertinya semua orang suka candi.","Fakta dapat dibuktikan kebenarannya. Yang lain adalah pendapat."],
+["Manakah yang merupakan PENDAPAT?","Menurut saya, ruang pamer itu sangat menarik.","Museum buka pukul 08.00.","Proklamasi dibacakan tahun 1945.","Borobudur adalah candi.","Kata 'menurut saya' dan 'menarik' menunjukkan penilaian pribadi."],
+["Teks Proklamasi Kemerdekaan Indonesia dibacakan oleh ...","Ir. Soekarno","R.A. Kartini","Pangeran Diponegoro","Ki Hajar Dewantara","Soekarno membacakan Proklamasi didampingi Mohammad Hatta."],
+["Kata \"bersejarah\" pada \"benda bersejarah\" berarti ...","memiliki nilai sejarah","baru dibuat","mudah pecah","dijual murah","Benda bersejarah berkaitan dengan peristiwa penting masa lalu."],
+["Urutan cerita kunjungan yang paling runtut adalah ...","berangkat, melihat koleksi, pulang","pulang, berangkat, melihat koleksi","melihat koleksi, pulang, berangkat","pulang, melihat koleksi, berangkat","Cerita kunjungan umumnya disusun menurut urutan waktu."],
+["Manfaat utama mempelajari sejarah adalah ...","menghargai jasa para pendahulu dan mencintai Indonesia","menghafal harga karcis","agar tidak perlu membaca","supaya bisa mengejek masa lalu","Sejarah menumbuhkan rasa hormat dan cinta tanah air."],
+["\"Kami terkagum-kagum melihat keris berukir indah.\" Kalimat ini menggambarkan ...","perasaan pengunjung","jadwal museum","denah gedung","harga koleksi","Kata 'terkagum-kagum' menunjukkan perasaan."]
+];
+
+/* TOPIK 2: Huruf kapital awal kalimat dan nama diri */
+BANK[1] = [
+["Penulisan kalimat yang benar adalah ...","Ibu membeli sayur di pasar.","ibu membeli sayur di pasar.","ibu Membeli sayur di pasar.","IBu membeli sayur di pasar.","Huruf pertama pada awal kalimat ditulis kapital."],
+["Penulisan nama orang yang benar adalah ...","Siti Aminah","siti Aminah","Siti aminah","siti aminah","Setiap unsur nama orang diawali huruf kapital."],
+["Kalimat yang benar adalah ...","Besok Dayu akan berkunjung ke museum.","besok Dayu akan berkunjung ke museum.","Besok dayu akan berkunjung ke museum.","Besok Dayu akan Berkunjung ke museum.","Kapital dipakai pada awal kalimat (Besok) dan nama orang (Dayu)."],
+["Penulisan nama hari yang benar adalah ...","hari Senin","Hari senin","hari senin","hari SENin","Nama hari diawali kapital; kata 'hari' di tengah kalimat tetap kecil."],
+["Penulisan nama bulan yang benar adalah ...","bulan Agustus","bulan agustus","Bulan agustus","bulan aGustus","Nama bulan diawali huruf kapital."],
+["Penulisan nama agama yang benar adalah ...","agama Islam dan agama Hindu","agama islam dan agama hindu","Agama islam dan Agama hindu","agama Islam dan agama hindu","Nama agama diawali huruf kapital."],
+["Nama kitab suci yang ditulis benar adalah ...","Weda","weda","wEda","wedA","Nama kitab suci diawali huruf kapital."],
+["Kalimat yang penulisannya benar adalah ...","Kami berdoa kepada Tuhan Yang Maha Esa.","Kami berdoa kepada tuhan yang maha esa.","kami berdoa kepada Tuhan Yang Maha Esa.","Kami berdoa kepada Tuhan yang maha Esa.","Setiap kata dalam sebutan Tuhan diawali kapital."],
+["\"... kamu sudah mengerjakan tugas?\" Kata yang tepat untuk mengisi titik-titik adalah ...","Apakah","apakah","apaKah","aPakah","Kata di awal kalimat tanya juga diawali kapital."],
+["Pada kalimat \"Ayah berkata, \"... berangkat sekarang.\"\", kata pertama petikan yang benar adalah ...","\"Kita","\"kita","\"kiTa","\"kitA","Awal kalimat dalam petikan langsung ditulis kapital."],
+["Manakah sapaan yang ditulis benar?","\"Kapan Ibu datang?\" tanya Lani.","\"Kapan ibu datang?\" tanya Lani.","\"kapan Ibu datang?\" tanya Lani.","\"Kapan Ibu datang?\" tanya lani.","Kata kekerabatan yang dipakai sebagai sapaan diawali kapital."],
+["Kalimat yang benar adalah ...","Adik saya bernama Bima.","Adik saya bernama bima.","Adik Saya bernama Bima.","adik saya bernama Bima.","'Adik' di awal kalimat dan nama 'Bima' diawali kapital."],
+["Penulisan gelar yang diikuti nama yang benar adalah ...","Haji Agus Salim","haji Agus Salim","Haji agus Salim","haji agus salim","Gelar keagamaan yang diikuti nama orang diawali kapital."],
+["Penulisan gelar kehormatan yang benar adalah ...","Sultan Hasanuddin","sultan Hasanuddin","Sultan hasanuddin","sultan hasanuddin","Gelar kehormatan yang diikuti nama diri diawali kapital."],
+["Penulisan nama dan gelar akademik yang benar adalah ...","Dewi Lestari, S.Pd.","Dewi lestari, s.pd.","dewi Lestari, S.pd.","Dewi Lestari, s.Pd.","Nama orang dan singkatan gelar ditulis sesuai kaidah: S.Pd."],
+["Penulisan nama lembaga yang benar adalah ...","Sekolah Dasar Negeri Harapan Bangsa","sekolah dasar negeri harapan bangsa","Sekolah dasar negeri Harapan bangsa","sekolah Dasar Negeri Harapan Bangsa","Nama resmi lembaga diawali kapital pada setiap kata."],
+["Berapa huruf kapital yang dibutuhkan pada kalimat: \"rudi bermain bersama udin.\"?","2","1","3","4","Rudi (awal kalimat sekaligus nama) dan Udin (nama orang)."],
+["Kalimat yang benar adalah ...","Saya lahir di bulan Maret.","saya lahir di bulan Maret.","Saya lahir di bulan maret.","Saya lahir di Bulan maret.","Awal kalimat dan nama bulan diawali kapital; kata 'bulan' tetap kecil."],
+["Penulisan hari raya yang benar adalah ...","hari Natal dan hari Idulfitri","hari natal dan hari idulfitri","Hari natal dan Hari idulfitri","hari Natal dan hari idulfitri","Nama hari raya diawali huruf kapital."],
+["Penulisan judul buku yang benar adalah ...","Petualangan di Museum Kota","petualangan di museum kota","Petualangan Di museum Kota","PetualangaN di Museum Kota","Setiap kata dalam judul diawali kapital, kecuali kata tugas seperti 'di' yang tidak di awal."]
+];
+
+/* TOPIK 3: Huruf kapital pada geografi, sejarah, budaya */
+BANK[2] = [
+["Penulisan nama danau yang benar adalah ...","Danau Toba","danau Toba","Danau toba","danau toba","Unsur nama geografi ditulis kapital: Danau Toba."],
+["Penulisan nama gunung yang benar adalah ...","Gunung Semeru","gunung semeru","Gunung semeru","gunung Semeru","'Gunung' menjadi bagian nama diri sehingga kapital."],
+["Kalimat yang benar adalah ...","Kami berenang di sungai yang jernih.","Kami berenang di Sungai yang jernih.","Kami berenang di sungai Yang Jernih.","Kami Berenang di Sungai yang jernih.","'Sungai' yang tidak diikuti nama ditulis huruf kecil."],
+["Penulisan yang benar adalah ...","Sungai Musi","sungai Musi","Sungai musi","sungai musi","Nama sungai tertentu diawali kapital pada kedua kata."],
+["Penulisan nama pulau yang benar adalah ...","Pulau Kalimantan","pulau Kalimantan","Pulau kalimantan","pulau kalimantan","Pulau Kalimantan adalah nama geografi."],
+["Penulisan yang benar adalah ...","Jalan Jenderal Sudirman","jalan Jenderal Sudirman","Jalan jenderal sudirman","jalan jenderal sudirman","Nama jalan diawali kapital pada setiap kata."],
+["Penulisan suku bangsa yang benar adalah ...","suku Dayak","Suku dayak","suku dayak","SUku dayak","Nama suku kapital, kata 'suku' huruf kecil."],
+["Penulisan bahasa yang benar adalah ...","bahasa Indonesia","Bahasa indonesia","bahasa indonesia","BAhasa indonesia","Di tengah kalimat, kata 'bahasa' kecil dan nama bahasanya kapital."],
+["Penulisan bangsa yang benar adalah ...","bangsa Indonesia","Bangsa indonesia","bangsa indonesia","BANGsa indonesia","Nama bangsa diawali kapital, kata 'bangsa' tidak."],
+["Penulisan peristiwa sejarah yang benar adalah ...","Sumpah Pemuda","sumpah pemuda","Sumpah pemuda","sumpah Pemuda","Nama peristiwa sejarah diawali kapital."],
+["Kalimat yang benar adalah ...","Perang Diponegoro berlangsung selama lima tahun.","perang Diponegoro berlangsung selama lima tahun.","Perang diponegoro berlangsung selama lima tahun.","Perang Diponegoro berlangsung selama Lima Tahun.","Perang Diponegoro adalah nama peristiwa sejarah."],
+["Kalimat yang benar adalah ...","Para pahlawan memperjuangkan kemerdekaan bangsa.","Para pahlawan memperjuangkan Kemerdekaan Bangsa.","Para Pahlawan memperjuangkan kemerdekaan bangsa.","para pahlawan memperjuangkan kemerdekaan bangsa.","'Kemerdekaan' di sini bukan bagian nama peristiwa, jadi huruf kecil."],
+["Penulisan nama kerajaan yang benar adalah ...","Kerajaan Majapahit","kerajaan majapahit","Kerajaan majapahit","kerajaan Majapahit","Nama kerajaan tertentu diawali kapital."],
+["Penulisan yang benar untuk ukiran dari daerah Jepara adalah ...","ukiran Jepara","Ukiran jepara","ukiran jepara","UKiran jepara","Nama geografi sebagai asal budaya ditulis kapital."],
+["Penulisan makanan khas yang benar adalah ...","soto Madura","Soto madura","soto madura","SOto madura","'Madura' menunjukkan daerah asal, jadi kapital."],
+["Manakah yang benar ditulis huruf kecil semua karena menunjukkan JENIS, bukan asal daerah?","jeruk bali","ukiran jepara","soto madura","batik cirebon","'Jeruk bali' adalah nama jenis buah, bukan jeruk yang pasti berasal dari Bali."],
+["Penulisan nama provinsi yang benar adalah ...","Nusa Tenggara Timur","Nusa tenggara timur","nusa Tenggara Timur","Nusa Tenggara timur","Semua unsur nama provinsi diawali kapital."],
+["Penulisan nama bangunan bersejarah yang benar adalah ...","Candi Prambanan","candi Prambanan","Candi prambanan","candi prambanan","Nama candi tertentu diawali kapital."],
+["Penulisan yang benar adalah ...","Proklamasi Kemerdekaan Indonesia","proklamasi kemerdekaan indonesia","Proklamasi kemerdekaan indonesia","proklamasi Kemerdekaan indonesia","Sebagai nama peristiwa sejarah, setiap unsurnya kapital."],
+["Kalimat yang seluruh huruf kapitalnya tepat adalah ...","Nelayan itu berlayar di Laut Jawa.","Nelayan itu berlayar di laut Jawa.","Nelayan itu berlayar di Laut jawa.","Nelayan itu Berlayar di Laut Jawa.","'Laut Jawa' adalah nama geografi."]
+];
+
+/* TOPIK 4: Angka dan bilangan */
+BANK[3] = [
+["Penulisan yang benar di awal kalimat adalah ...","Dua puluh siswa mengunjungi museum.","20 siswa mengunjungi museum.","20 orang Siswa mengunjungi museum.","2 puluh siswa mengunjungi museum.","Bilangan pada awal kalimat ditulis dengan huruf."],
+["\"Ayah membeli ... buah buku.\" (3) Penulisan yang tepat adalah ...","tiga","3","ke-3","III","Bilangan satu atau dua kata dalam teks ditulis dengan huruf."],
+["Penulisan uang yang benar adalah ...","Rp5.000,00","Rp. 5000","rp 5.000","5.000Rp","Lambang Rp ditulis tanpa titik dan tanpa spasi sebelum angka."],
+["Penulisan waktu yang benar adalah ...","pukul 07.30","pukul tujuh.30","pukul 7,30 .","jam ke 07-30","Jam dan menit ditulis dengan angka dan dipisahkan titik."],
+["Penulisan urutan abad yang benar adalah ...","abad ke-20","abad ke 20","abad ke-XX","abad 20-ke","Awalan ke- dan angka Arab dirangkai dengan tanda hubung."],
+["Penulisan abad dengan angka Romawi yang benar adalah ...","abad XX","abad ke-XX","abad XX-ke","abad ke XX","Angka Romawi tidak perlu diberi awalan ke-."],
+["Penulisan tahun yang berakhiran -an yang benar adalah ...","tahun 1950-an","tahun 1950an","tahun 1950 an","tahun 1.950-an","Angka dan akhiran -an dihubungkan tanda hubung; tahun tidak memakai titik."],
+["Angka 1.250 dibaca ...","seribu dua ratus lima puluh","seratus dua puluh lima","satu koma dua lima nol","dua belas ribu lima puluh","Titik memisahkan ribuan."],
+["Penulisan bilangan ribuan yang benar adalah ...","Penduduk desa itu 3.500 orang.","Penduduk desa itu 3,500 orang.","Penduduk desa itu 3 500, orang.","Penduduk desa itu 35.00 orang.","Dalam bahasa Indonesia, pemisah ribuan adalah titik."],
+["Bilangan desimal \"dua setengah\" ditulis ...","2,5","2.5","2:5","2-5","Tanda desimal dalam bahasa Indonesia adalah koma."],
+["Penulisan ukuran berat yang tepat adalah ...","Ibu membeli 5 kilogram beras.","Ibu membeli lima5 kilogram beras.","Ibu membeli ke-5 kilogram beras.","Ibu membeli V kilogram beras.","Ukuran berat, panjang, dan isi ditulis dengan angka."],
+["Lambang bilangan 2/3 ditulis dengan huruf menjadi ...","dua pertiga","dua per tiga puluh","dua-tiga","kedua tiga","Pecahan dua per tiga ditulis 'dua pertiga'."],
+["Penulisan tanggal yang benar adalah ...","17 Agustus 1945","17 agustus 1.945","Tujuh belas/Agustus/45.","17-Agustus, 1945","Tanggal: angka, nama bulan (kapital), tahun tanpa titik."],
+["Penulisan alamat yang benar adalah ...","Jalan Melati No. 15","jalan melati no 15","Jalan Melati Nomor. ke-15","Jalan melati, no.lima belas","Nomor rumah ditulis dengan angka; singkatan No. memakai titik."],
+["\"Kakak duduk di kelas ... .\" Penulisan kelas lima yang benar adalah ...","V","ke V","5-V","ke-V","Tingkat kelas dapat ditulis dengan angka Romawi tanpa ke-."],
+["Penulisan \"uang 5.000-an\" berarti ...","uang pecahan lima ribu rupiah","uang berjumlah lima juta","uang ke lima ribu","lima lembar uang","Akhiran -an setelah angka menunjukkan nilai pecahan."],
+["Penulisan \"550000000 rupiah\" yang mudah dibaca adalah ...","550 juta rupiah","550.000 juta rupiah","55 juta rupiah","550 ribu rupiah","Angka bulat besar boleh ditulis sebagian dengan huruf."],
+["Angka Romawi untuk bilangan 9 adalah ...","IX","VIIII","XI","VIX","IX berarti sepuluh dikurangi satu."],
+["Penulisan yang benar untuk nomor bab adalah ...","Bab VI","Bab ke VI","bab Vl-ke","Bab ke-VI","Angka Romawi untuk nomor bab tidak diberi awalan ke-."],
+["Manakah penulisan rincian yang benar?","Di rak ada 4 keris, 3 arca, dan 2 guci.","Di rak ada empat keris, 3 arca, dan dua guci.","Di rak ada IV keris, III arca, dan II guci.","4 keris, 3 arca, dan 2 guci ada di rak.","Bilangan yang dipakai berurutan dalam rincian ditulis dengan angka, dan tidak di awal kalimat."]
+];
+
+/* TOPIK 5: Kalimat perintah, ajakan, harapan, larangan */
+BANK[4] = [
+["Kalimat yang berisi perintah adalah ...","Kumpulkan tugasmu sekarang!","Tugas itu sudah dikumpulkan.","Siapa yang mengumpulkan tugas?","Tugasnya sangat mudah.","Kalimat perintah menyuruh orang melakukan sesuatu."],
+["Kalimat yang berisi ajakan adalah ...","Ayo, kita rawat benda bersejarah!","Jangan coret dinding candi!","Semoga museum kita ramai.","Museum itu tutup hari Senin.","Kata 'ayo' menandai ajakan."],
+["Kalimat yang berisi larangan adalah ...","Dilarang menyentuh koleksi!","Mari melihat koleksi.","Harap antre dengan tertib.","Lihatlah arca itu.","Kata 'dilarang' menandai larangan."],
+["Kalimat yang berisi harapan adalah ...","Semoga Indonesia semakin maju.","Majulah ke depan!","Jangan datang terlambat!","Ayo kita pulang!","Kata 'semoga' menyatakan harapan."],
+["Kata penanda ajakan adalah ...","mari","jangan","semoga","dilarang","'Mari' dan 'ayo' digunakan untuk mengajak."],
+["Kata penanda larangan adalah ...","jangan","ayo","semoga","tolong","'Jangan' dipakai untuk melarang."],
+["Tanda baca yang lazim di akhir kalimat perintah tegas adalah ...","tanda seru (!)","tanda tanya (?)","tanda koma (,)","tanda titik dua (:)","Tanda seru menegaskan perintah atau larangan."],
+["\"... buanglah sampah pada tempatnya.\" Agar lebih santun, kata yang tepat adalah ...","Tolong","Jangan","Mengapa","Kapan","'Tolong' membuat perintah terdengar sebagai permintaan yang sopan."],
+["Partikel yang sering dipakai untuk menghaluskan perintah adalah ...","-lah","-kah","-nya","-ku","Contoh: 'Duduklah!' terdengar lebih halus."],
+["Penulisan yang benar adalah ...","Bacalah petunjuk ini!","Baca lah petunjuk ini!","Baca-lah petunjuk ini!","Baca, lah petunjuk ini!","Partikel -lah ditulis serangkai dengan kata sebelumnya."],
+["Kalimat larangan yang paling santun adalah ...","Mohon tidak makan di ruang pamer.","Hei, jangan makan di situ!","Makan di sini, dasar!","Pergi kalau mau makan!","'Mohon tidak' melarang dengan sopan."],
+["Perubahan \"Jangan berisik!\" menjadi kalimat harapan yang santun adalah ...","Semoga kita semua dapat menjaga ketenangan.","Berisiklah sekeras-kerasnya!","Mengapa kamu berisik?","Dia sangat berisik.","Harapan diawali 'semoga' dan bernada baik."],
+["Ubah \"Kamu membaca buku.\" menjadi kalimat perintah.","Bacalah buku itu!","Apakah kamu membaca buku?","Kamu sedang membaca buku.","Buku itu dibaca kemarin.","Perintah memakai kata kerja di depan, sering dengan -lah."],
+["Di taman terdapat rumput yang baru ditanam. Papan yang tepat berbunyi ...","Dilarang menginjak rumput.","Ayo, injak rumput!","Rumput boleh dicabut.","Semoga rumput diinjak.","Larangan melindungi rumput yang baru ditanam."],
+["\"Mari kita kunjungi museum bersama-sama!\" Tujuan kalimat tersebut adalah ...","mengajak","melarang","bertanya","melaporkan","Kata 'mari' menunjukkan ajakan."],
+["\"Harap tenang, sedang ada ujian.\" Kalimat itu meminta pembaca untuk ...","tidak membuat keributan","bernyanyi bersama","keluar dari sekolah","mengerjakan ujian orang lain","'Harap tenang' meminta suasana dijaga."],
+["Manakah yang BUKAN kalimat perintah, ajakan, harapan, atau larangan?","Museum itu dibangun pada zaman dahulu.","Jagalah kebersihan!","Ayo belajar!","Jangan bertengkar!","Kalimat itu hanya memberi informasi (kalimat berita)."],
+["Kalimat ajakan yang cocok untuk poster cinta budaya adalah ...","Ayo, lestarikan tarian daerah kita!","Dilarang belajar menari!","Tarian itu sulit sekali.","Apa nama tarian itu?","Ajakan memakai 'ayo' dan mendorong kebaikan."],
+["\"Hendaknya pengunjung menyimpan tas di loker.\" Kata 'hendaknya' menyatakan ...","harapan atau anjuran","larangan keras","pertanyaan","seruan marah","'Hendaknya' berarti sebaiknya."],
+["Saat meminta bantuan guru, kalimat yang tepat adalah ...","Bu, tolong jelaskan lagi bagian ini.","Jelaskan lagi!","Cepat jelaskan, Bu!","Ibu harus jelaskan sekarang!","Gunakan 'tolong' dan sapaan yang sopan."]
+];
+
+/* TOPIK 6: Membaca memindai. Soal memakai data pada soal itu sendiri. */
+BANK[5] = [
+["Membaca memindai (scanning) dilakukan untuk ...","menemukan informasi tertentu dengan cepat","menghafal seluruh bacaan","membaca dengan suara keras","menyalin semua teks","Memindai berarti mencari informasi spesifik tanpa membaca kata demi kata."],
+["Langkah pertama sebelum memindai adalah ...","menentukan informasi yang dicari","membaca dari awal sampai akhir","menutup brosur","mewarnai gambar","Tahu yang dicari membuat mata lebih terarah."],
+["Saat mencari harga tiket pada brosur, mata kita sebaiknya fokus pada ...","angka dan tulisan \"Rp\" atau \"Tiket\"","warna latar saja","nama percetakan","hiasan di pinggir","Kata kunci dan angka membantu menemukan harga."],
+["Brosur: \"Museum Bahari, buka Selasa–Minggu pukul 08.00–15.00.\" Hari apa museum TIDAK buka?","Senin","Selasa","Sabtu","Minggu","Rentang Selasa–Minggu tidak mencakup Senin."],
+["Brosur: \"Tiket: anak Rp3.000,00; dewasa Rp5.000,00.\" Harga tiket untuk 2 anak adalah ...","Rp6.000,00","Rp10.000,00","Rp8.000,00","Rp3.000,00","2 × Rp3.000,00 = Rp6.000,00."],
+["Brosur yang sama: 1 dewasa dan 2 anak harus membayar ...","Rp11.000,00","Rp13.000,00","Rp8.000,00","Rp16.000,00","Rp5.000,00 + Rp3.000,00 + Rp3.000,00 = Rp11.000,00."],
+["Brosur: \"Pentas tari, Minggu pukul 10.00 di Pendopo.\" Di mana pentas diadakan?","di Pendopo","di Perpustakaan","di Kantin","di Loket","Kata kunci tempat: 'di Pendopo'."],
+["Bagian denah yang menjelaskan arti simbol disebut ...","legenda","judul","bingkai","alamat","Legenda atau keterangan menjelaskan lambang pada denah."],
+["Pada denah, tanda panah bertuliskan \"U\" menunjukkan arah ...","utara","timur","selatan","barat","U adalah singkatan utara."],
+["Jika utara berada di atas, maka arah timur berada di ...","kanan","kiri","bawah","atas","Urutan searah jarum jam: utara, timur, selatan, barat."],
+["Denah: loket di selatan, aula di utara. Dari loket menuju aula kita berjalan ke arah ...","utara","selatan","timur","barat","Kita bergerak menuju posisi aula, yaitu utara."],
+["Kamu menghadap utara. Ruang arca berada di sebelah kirimu. Arah ruang arca adalah ...","barat","timur","selatan","utara","Saat menghadap utara, kiri adalah barat."],
+["Kata kunci untuk menemukan jadwal buka pada brosur adalah ...","\"Buka\" atau \"Jam Operasional\"","\"Rasakan\"","\"Indonesia\"","\"Selamat\"","Judul bagian tersebut menandai informasi jadwal."],
+["Brosur: \"Gratis bagi pelajar setiap tanggal 2 Mei.\" Mengapa tanggal itu istimewa?","bertepatan dengan Hari Pendidikan Nasional","bertepatan dengan Hari Kemerdekaan","bertepatan dengan Hari Pahlawan","bertepatan dengan Sumpah Pemuda","2 Mei diperingati sebagai Hari Pendidikan Nasional."],
+["Informasi yang biasanya ada pada brosur wisata adalah ...","nama tempat, jadwal, harga, dan alamat","nilai rapor siswa","resep obat","buku harian pengelola","Brosur memuat informasi yang dibutuhkan calon pengunjung."],
+["Tujuan utama brosur adalah ...","memberi informasi sekaligus menarik minat","membuat pembaca bingung","mencatat utang","menulis puisi panjang","Brosur bersifat informatif dan persuasif."],
+["Manakah cara memindai yang TEPAT?","menggerakkan mata cepat mencari kata kunci","mengeja setiap huruf","membaca sambil tidur","membaca dari bawah dan mengabaikan judul","Mata bergerak cepat dan berhenti pada kata kunci."],
+["Daftar ruang: \"R1 Arca, R2 Keris, R3 Kain, R4 Wayang.\" Koleksi batik paling mungkin ada di ...","R3","R1","R2","R4","Batik adalah kain."],
+["Brosur: \"Hubungi 0812-0000-1234 untuk rombongan.\" Informasi ini berguna untuk ...","memesan kunjungan rombongan","mengetahui harga makanan","melihat arah utara","menghitung jumlah koleksi","Nomor kontak dicantumkan untuk pemesanan rombongan."],
+["Brosur: \"Karcis dijual sampai pukul 14.00.\" Jika tiba pukul 14.30, maka ...","kita tidak bisa membeli karcis lagi","karcis menjadi gratis","museum buka lebih lama","karcis dijual dua kali","Pukul 14.30 sudah melewati batas penjualan."]
+];
+
+/* TOPIK 7: Unsur dan struktur pengumuman */
+BANK[6] = [
+["Teks pengumuman berfungsi untuk ...","menyampaikan informasi kepada banyak orang","menceritakan dongeng","menulis catatan rahasia","menawar harga","Pengumuman ditujukan agar orang banyak mengetahui suatu informasi."],
+["Judul \"PENGUMUMAN\" termasuk bagian ...","kepala pengumuman","isi pengumuman","penutup","tanda tangan","Judul berada di bagian atas atau kepala."],
+["Kegiatan, waktu, dan tempat ditulis pada bagian ...","isi","judul","salam penutup","tanda tangan","Isi memuat informasi pokok."],
+["\"Ditujukan kepada seluruh siswa kelas V.\" Kalimat ini menunjukkan unsur ...","sasaran atau penerima","tempat","waktu","pembuat","Sasaran menjelaskan siapa yang harus memperhatikan."],
+["\"Senin, 10 Februari\" pada pengumuman menunjukkan unsur ...","waktu","tempat","sasaran","pembuat","Hari dan tanggal adalah keterangan waktu."],
+["\"Di Aula SD Merdeka\" menunjukkan unsur ...","tempat","waktu","tujuan","penerima","Aula adalah tempat kegiatan."],
+["\"Ketua Panitia, Rani\" pada bagian bawah menunjukkan ...","pembuat pengumuman","sasaran","judul","acara","Nama dan jabatan menunjukkan siapa yang mengumumkan."],
+["Urutan struktur pengumuman yang tepat adalah ...","judul, salam pembuka, isi, salam penutup, pembuat","isi, judul, pembuat, salam","pembuat, isi, judul","salam penutup, judul, isi","Susunan itu memudahkan pembaca."],
+["Bahasa pengumuman sebaiknya ...","singkat, jelas, dan mudah dipahami","panjang dan berbelit","penuh kata rahasia","kasar","Pembaca harus cepat mengerti."],
+["\"Dengan hormat,\" biasanya terdapat pada ...","salam pembuka","judul","isi waktu","tanda tangan","Ungkapan itu membuka pengumuman resmi."],
+["\"Atas perhatiannya, kami ucapkan terima kasih.\" termasuk ...","penutup","judul","sasaran","waktu","Ucapan terima kasih menutup pengumuman."],
+["Kata tanya untuk menemukan nama kegiatan adalah ...","apa","siapa","di mana","kapan","'Apa' menanyakan hal atau kegiatan."],
+["Kata tanya untuk menemukan sasaran pengumuman adalah ...","siapa","kapan","bagaimana","di mana","'Siapa' menanyakan orang."],
+["Jika pengumuman tidak mencantumkan waktu, akibatnya ...","pembaca tidak tahu kapan harus hadir","pengumuman jadi lebih lengkap","tempat berubah","judul hilang","Waktu adalah informasi penting."],
+["\"Diumumkan bahwa besok seluruh siswa memakai baju batik.\" Isi pokoknya adalah ...","siswa diminta memakai batik besok","siswa libur besok","siswa membeli batik","guru mencuci batik","Inti pengumuman adalah hal yang harus diketahui atau dilakukan."],
+["Media yang cocok untuk menempel pengumuman sekolah adalah ...","majalah dinding","halaman buku pribadi","bawah meja","dalam laci","Majalah dinding mudah dilihat banyak warga sekolah."],
+["Contoh pengumuman lisan adalah ...","informasi dari pengeras suara di stasiun","surat di dalam amplop","poster di dinding","pesan di papan tulis","Lisan berarti disampaikan dengan suara."],
+["Tujuan mencantumkan tanggal pembuatan pengumuman adalah ...","agar diketahui kapan informasi dibuat","agar halaman penuh","agar tidak perlu judul","agar pembaca menebak","Tanggal membantu memastikan informasi masih berlaku."],
+["Manakah kalimat isi pengumuman yang paling jelas?","Lomba poster diadakan Jumat pukul 08.00 di aula.","Nanti ada sesuatu di suatu tempat.","Pokoknya datang saja.","Lomba itu, ya begitulah.","Kalimat jelas memuat kegiatan, waktu, dan tempat."],
+["Sebelum membagikan pengumuman, kita perlu ...","memeriksa kembali kebenaran informasinya","menghapus tanggalnya","menambah kabar yang belum pasti","menyembunyikan nama pembuat","Informasi harus benar agar tidak membingungkan."]
+];
+
+/* TOPIK 8: Menulis pengumuman resmi dan tidak resmi */
+BANK[7] = [
+["Contoh pengumuman resmi adalah ...","pengumuman kepala sekolah tentang jadwal ujian","ajakan bermain kepada teman dekat","pesan santai di grup keluarga","catatan di buku gambar","Pengumuman resmi dikeluarkan lembaga atau pejabat berwenang."],
+["Contoh pengumuman tidak resmi adalah ...","ajakan latihan bola untuk teman sekelompok","surat edaran dinas pendidikan","pengumuman kelulusan dari sekolah","maklumat dari kantor desa","Pengumuman untuk lingkungan akrab bersifat tidak resmi."],
+["Ciri bahasa pengumuman resmi adalah ...","baku dan santun","penuh bahasa gaul","banyak singkatan sendiri","mengejek","Pengumuman resmi memakai bahasa baku."],
+["Sapaan yang cocok untuk pengumuman resmi adalah ...","Dengan hormat,","Halo, gaes!","Hai, semuanya!!!","Woi, teman-teman!","'Dengan hormat' adalah pembuka yang resmi."],
+["Sapaan yang cocok untuk pengumuman tidak resmi adalah ...","Halo, teman-teman!","Kepada Yth. Bapak Kepala Dinas,","Dengan hormat,","Menimbang bahwa,","Sapaan akrab cocok untuk teman."],
+["Kata baku untuk \"gak\" adalah ...","tidak","nggak","kagak","ndak","Bahasa resmi menggunakan kata 'tidak'."],
+["Kata baku yang tepat adalah ...","Jumat","Jum'at","Jumaat","Jumad","Penulisan baku nama hari adalah 'Jumat'."],
+["Kata baku yang tepat adalah ...","jadwal","jadual","jadwel","jadoal","Bentuk baku menurut KBBI adalah 'jadwal'."],
+["Singkatan \"Yth.\" berarti ...","Yang terhormat","Yang tertinggal","Yang tertulis","Yang terhebat","Yth. digunakan untuk menghormati penerima."],
+["Bagian yang harus diisi setelah salam pembuka adalah ...","isi pengumuman","tanda tangan","judul","nama pembuat","Setelah membuka, sampaikan informasi pokok."],
+["Manakah judul yang paling tepat?","PENGUMUMAN LOMBA KEBERSIHAN KELAS","ceritaku kemarin sore","resep Nasi Goreng","apa ya...","Judul harus singkat dan menunjukkan topik."],
+["\"Kami mengundang seluruh siswa untuk hadir ...\" Kalimat tersebut cocok untuk pengumuman ...","resmi","rahasia","dongeng","iklan barang bekas","Pilihan kata 'mengundang' dan 'hadir' bernada resmi."],
+["Ubah \"Besok jangan lupa bawa buku ya, guys!\" menjadi resmi.","Para siswa diharapkan membawa buku pada hari esok.","Besok bawa buku dong!","Bro, bukunya jangan ketinggalan.","Eh, buku lo mana?","Versi resmi memakai kalimat lengkap dan baku."],
+["Data minimal yang perlu disiapkan sebelum menulis pengumuman adalah ...","apa, siapa, kapan, dan di mana","warna favorit penulis","nama hewan peliharaan","daftar menu kantin","Data pokok membuat pengumuman lengkap."],
+["Penulisan waktu yang tepat dalam pengumuman resmi adalah ...","pukul 08.00 WIB","jam 8 pagi-an gitu","pukul delapan0","08 jam","Gunakan 'pukul' dengan titik dan zona waktu."],
+["Penulisan tanggal yang tepat dalam pengumuman resmi adalah ...","Sabtu, 14 Maret","sabtu 14 maret","Sbt, 14/mrt","Sabtu, ke-14 maret","Nama hari dan bulan diawali kapital."],
+["Di bagian akhir pengumuman resmi dicantumkan ...","jabatan, tanda tangan, dan nama pembuat","daftar belanja","gambar kartun acak","kunci jawaban","Identitas pembuat menunjukkan pengumuman dapat dipercaya."],
+["Penutup yang santun adalah ...","Atas perhatiannya, kami ucapkan terima kasih.","Sudah, begitu saja.","Terserah mau datang atau tidak.","Dah ya, bye!","Penutup resmi berisi ucapan terima kasih."],
+["Penulisan sapaan yang tepat adalah ...","Kepada seluruh siswa kelas V","kepada Seluruh siswa Kelas v","KePada seluruh Siswa kelas V","kepada seluruh siswa kelas v","Huruf awal kalimat dan angka Romawi ditulis kapital."],
+["Setelah selesai menulis pengumuman, sebaiknya kita ...","membaca ulang dan memperbaiki kesalahan","langsung membuangnya","menghapus isinya","menambah coretan","Penyuntingan memastikan ejaan dan informasi tepat."]
+];
+
+/* TOPIK 9: Proyek Museum Mini */
+BANK[8] = [
+["Tujuan proyek Museum Mini di kelas adalah ...","memamerkan dan menjelaskan benda bernilai sejarah atau budaya","berjualan makanan","lomba lari","menyimpan sampah","Museum Mini melatih siswa mengumpulkan, menata, dan menjelaskan koleksi."],
+["Langkah pertama membuat Museum Mini adalah ...","menentukan tema dan membagi tugas","membongkar pameran","memberi nilai","memulangkan pengunjung","Perencanaan membuat kerja kelompok teratur."],
+["Benda yang cocok dipamerkan bertema budaya adalah ...","wayang","bungkus permen","sendok plastik bekas","botol kosong","Wayang adalah warisan budaya Indonesia."],
+["Kartu keterangan koleksi sebaiknya memuat ...","nama, asal, kegunaan, dan bahan benda","nomor sepatu pembuat kartu","daftar hadir","jadwal tidur","Keterangan membantu pengunjung memahami koleksi."],
+["Angklung berasal dari daerah ...","Jawa Barat","Papua","Sulawesi Utara","Nusa Tenggara Timur","Angklung adalah alat musik bambu khas Sunda, Jawa Barat."],
+["Alat musik angklung dimainkan dengan cara ...","digoyangkan","ditiup","dipetik","digesek","Angklung berbunyi saat digoyangkan."],
+["Rumah Gadang merupakan rumah adat dari ...","Sumatra Barat","Bali","Kalimantan Timur","Maluku","Rumah Gadang khas Minangkabau, Sumatra Barat."],
+["Tugas pemandu dalam Museum Mini adalah ...","menjelaskan koleksi kepada pengunjung","menyembunyikan koleksi","tidur di pojok kelas","mematikan lampu","Pemandu menjadi sumber informasi bagi pengunjung."],
+["Sikap pemandu yang baik adalah ...","ramah dan berbicara dengan suara jelas","berbicara sambil membelakangi pengunjung","bergumam","marah saat ditanya","Penjelasan jelas dan ramah mudah dipahami."],
+["Jika koleksi asli terlalu berharga atau rapuh, kita dapat memakai ...","foto atau tiruan (replika)","benda curian","benda berbahaya","tidak perlu keterangan","Foto atau replika aman dan tetap informatif."],
+["Benda pinjaman dari rumah harus ...","dijaga dan dikembalikan dalam keadaan baik","dicat ulang tanpa izin","ditinggalkan di kelas","ditukar dengan teman","Meminjam berarti bertanggung jawab."],
+["Sebelum membawa benda lama milik keluarga, kita harus ...","meminta izin orang tua","mengambilnya diam-diam","memotretnya lalu membuangnya","menjualnya","Izin adalah bentuk kejujuran dan tanggung jawab."],
+["Kalimat larangan yang cocok dipasang di meja pameran adalah ...","Mohon tidak menyentuh koleksi.","Silakan bawa pulang koleksi.","Ayo lempar koleksi!","Koleksi boleh dicoret.","Larangan santun melindungi koleksi."],
+["Kalimat ajakan yang cocok di pintu Museum Mini adalah ...","Mari, kenali budaya Indonesia!","Dilarang belajar budaya!","Siapa kamu?","Ruangan ini biasa saja.","Ajakan menarik minat pengunjung."],
+["Denah diperlukan dalam Museum Mini untuk ...","menunjukkan letak meja pameran dan alur pengunjung","menghitung uang saku","mengganti kartu keterangan","menulis puisi","Denah membantu pengunjung bergerak tertib."],
+["Penulisan label koleksi yang benar adalah ...","Keris dari Yogyakarta","keris dari yogyakarta","Keris dari yogyakarta","keris Dari Yogyakarta","Awal label dan nama daerah diawali kapital."],
+["Dalam kerja kelompok, jika teman berbeda pendapat, kita sebaiknya ...","berdiskusi dan mendengarkan dengan hormat","memaksakan kehendak","keluar dari kelompok","mengejeknya","Musyawarah adalah cara menyelesaikan perbedaan."],
+["Pengumuman pembukaan Museum Mini wajib memuat ...","hari, waktu, dan tempat pameran","nilai ulangan siswa","alamat semua siswa","menu sarapan guru","Pengunjung perlu tahu kapan dan di mana."],
+["Setelah pameran selesai, kegiatan yang baik adalah ...","merapikan, mengembalikan benda, dan merefleksikan hasil","membiarkan ruangan berantakan","membuang benda pinjaman","langsung pulang tanpa pamit","Refleksi membantu memperbaiki proyek berikutnya."],
+["Proyek Museum Mini menunjukkan cinta Indonesia karena ...","kita mengenal dan merawat warisan budaya","kita melupakan sejarah","kita hanya bermain","kita meniru tanpa memahami","Mengenal dan merawat budaya adalah wujud cinta tanah air."]
+];
+
+/* TOPIK 10: Reviu dan asesmen sumatif */
+BANK[9] = [
+["Tempat menyimpan dan memamerkan benda bersejarah adalah ...","museum","stasiun","pasar","bengkel","Museum merawat dan memamerkan koleksi."],
+["\"Borobudur dibangun dari batu.\" Kalimat tersebut merupakan ...","fakta","pendapat","ajakan","harapan","Pernyataan itu dapat dibuktikan."],
+["Penulisan kalimat yang benar adalah ...","Lani dan Made pergi ke Bandung.","lani dan made pergi ke bandung.","Lani dan made pergi ke Bandung.","Lani dan Made pergi ke bandung.","Nama orang dan nama kota diawali kapital."],
+["Penulisan yang benar adalah ...","Gunung Bromo","gunung Bromo","Gunung bromo","gunung bromo","Nama gunung diawali kapital pada kedua kata."],
+["Kalimat yang benar adalah ...","Kakek pandai berbahasa Jawa.","Kakek pandai berbahasa jawa.","Kakek pandai Berbahasa jawa.","kakek pandai berbahasa Jawa.","Nama bahasa diawali kapital; 'berbahasa' tetap kecil."],
+["Penulisan peristiwa sejarah yang benar adalah ...","Konferensi Asia-Afrika","konferensi asia-afrika","Konferensi asia-afrika","konferensi Asia-afrika","Nama peristiwa sejarah dan geografi diawali kapital."],
+["Penulisan yang benar di awal kalimat adalah ...","Tiga orang pemandu menyambut kami.","3 orang pemandu menyambut kami.","III orang pemandu menyambut kami.","ke-3 orang pemandu menyambut kami.","Awal kalimat memakai huruf, bukan angka."],
+["Penulisan harga yang benar adalah ...","Rp2.500,00","Rp. 2.500","RP 2500,-","rp2,500","Lambang Rp tanpa titik; ribuan dengan titik; sen dengan koma."],
+["Penulisan urutan yang benar adalah ...","HUT ke-80","HUT ke 80","HUT ke80","HUT 80-ke","ke- dirangkai dengan angka memakai tanda hubung."],
+["Kalimat harapan adalah ...","Semoga budaya kita tetap lestari.","Jaga budaya kita!","Jangan lupakan budaya!","Ayo menari!","'Semoga' menyatakan harapan."],
+["Kalimat larangan adalah ...","Jangan memotret dengan lampu kilat!","Potretlah pemandangan itu.","Mari berfoto bersama.","Semoga fotonya bagus.","'Jangan' menandai larangan."],
+["Teknik untuk mencari jam buka pada brosur dengan cepat adalah ...","memindai","mendongeng","mengarang","menyalin","Memindai mencari informasi tertentu."],
+["Arah kebalikan dari timur adalah ...","barat","utara","selatan","tenggara","Timur berlawanan dengan barat."],
+["Informasi siapa, kapan, dan di mana berada pada ... pengumuman.","isi","judul","tanda tangan","salam penutup","Isi memuat informasi pokok."],
+["Pengumuman resmi ditandai dengan ...","bahasa baku dan dikeluarkan pihak berwenang","bahasa gaul","tanpa nama pembuat","gambar lucu saja","Dua ciri itu menunjukkan sifat resmi."],
+["Kata baku yang tepat adalah ...","apresiasi","apresiasih","apresiyasi","apersiasi","Bentuk bakunya 'apresiasi'."],
+["Dalam Museum Mini, kartu keterangan berguna untuk ...","menjelaskan koleksi kepada pengunjung","menutupi koleksi","menghias lantai","mengganti pemandu selamanya","Kartu memberi informasi singkat tentang benda."],
+["\"Ayo, kunjungi Museum Mini kelas V!\" termasuk kalimat ...","ajakan","larangan","tanya","berita","'Ayo' menandai ajakan."],
+["Manakah penulisan yang benar?","Kami memperingati Hari Pahlawan pada tanggal 10 November.","Kami memperingati hari pahlawan pada tanggal 10 november.","Kami memperingati Hari pahlawan pada tanggal 10 November.","kami memperingati Hari Pahlawan pada tanggal 10 November.","Nama hari besar dan bulan diawali kapital."],
+["Wujud cinta Indonesia yang dapat dilakukan siswa adalah ...","mempelajari sejarah dan menjaga warisan budaya","mencoret benda bersejarah","mengejek bahasa daerah","membuang sampah di candi","Cinta tanah air diwujudkan dengan belajar dan merawat."]
+];
+
+/* ===================== DATA TOPIK ===================== */
+const TOPIK = [
+{ judul:"Mengenal Sejarah Melalui Teks Kunjungan Museum", ikon:"landmark",
+  kasus:"Beni pulang dari museum. Ia hanya menulis: \"Tadi seru. Banyak barang.\" Adiknya tidak mengerti apa yang Beni lihat.",
+  tanya:[["Informasi apa saja yang hilang dari cerita Beni?","Tempat yang dikunjungi, waktu, koleksi yang dilihat, pengetahuan yang didapat, dan kesannya. Gunakan kata tanya: apa, di mana, kapan, siapa, mengapa, bagaimana."],
+         ["Mengapa benda lama perlu disimpan di museum, bukan dibuang?","Benda lama adalah bukti sejarah. Dari sana kita tahu cara hidup dan perjuangan orang zaman dahulu."]],
+  poin:[["Apa itu teks kunjungan?","Teks yang menceritakan pengalaman berkunjung: apa yang dilihat, didengar, dipelajari, dan dirasakan."],
+        ["Kunci memahami: ADiKSiMBa","Apa, Di mana, Kapan, Siapa, Mengapa, Bagaimana."],
+        ["Gagasan pokok","Inti paragraf. Kalimat lainnya menjelaskan atau memberi rincian."]],
+  sorot:"Fakta bisa dibuktikan. Pendapat adalah penilaian seseorang.",
+  jelajah:{judul:"Klik setiap bagian teks kunjungan",tipe:"teks",bagian:[
+    ["Pada hari Kamis, siswa kelas V berkunjung ke Museum Nasional Indonesia di Jakarta.","Pembuka: menjawab KAPAN, SIAPA, dan DI MANA."],
+    ["Kami melihat arca, keris, dan kain tenun. Pemandu menjelaskan asal setiap koleksi.","Isi: menjawab APA yang dilihat. Rincian koleksi adalah FAKTA."],
+    ["Menurutku, ruang arca paling mengagumkan.","Kesan: ini PENDAPAT, ditandai kata 'menurutku'."],
+    ["Kunjungan itu membuatku ingin ikut menjaga warisan bangsa.","Penutup: pelajaran atau harapan setelah berkunjung."]]},
+  kartu:[["Fakta atau pendapat: \"Keris itu paling keren.\"","PENDAPAT. Kata 'paling keren' adalah penilaian."],
+         ["Fakta atau pendapat: \"Sumpah Pemuda terjadi tahun 1928.\"","FAKTA. Bisa dibuktikan dengan catatan sejarah."],
+         ["Catatan yang baik: \"ada barang\" atau \"arca batu dari Jawa\"?","\"Arca batu dari Jawa\" lebih jelas dan berguna."]] },
+
+{ judul:"Huruf Kapital (1): Awal Kalimat dan Nama Diri", ikon:"case-upper",
+  kasus:"Ada pesan: \"budi membeli bunga.\" Apakah Bunga di sini nama teman atau tanaman?",
+  tanya:[["Bagaimana huruf kapital membantu pembaca?","Jika ditulis 'Bunga', pembaca tahu itu nama orang. Huruf kecil 'bunga' berarti tanaman."],
+         ["Kata mana yang pasti harus diperbaiki pada pesan itu?","'budi' harus menjadi 'Budi' karena berada di awal kalimat dan merupakan nama orang."]],
+  poin:[["Awal kalimat","Huruf pertama setiap kalimat ditulis kapital, termasuk awal petikan langsung."],
+        ["Nama diri","Nama orang, julukan, agama, kitab suci, sebutan Tuhan, hari, bulan, dan hari raya."],
+        ["Gelar dan sapaan","Kapital jika diikuti nama (Sultan Hasanuddin) atau dipakai untuk menyapa (\"Siap, Pak!\")."]],
+  sorot:"Ayo ingat: kalimat dibuka kapital, nama orang juga kapital.",
+  jelajah:{judul:"Klik setiap kata berwarna untuk tahu alasannya",tipe:"kata",bagian:[
+    ["Pada","Kapital karena berada di awal kalimat."],["hari",  "Kecil karena bukan nama dan tidak di awal kalimat."],["Minggu,","Kapital karena nama hari."],["Siti","Kapital karena nama orang."],["dan","Kecil karena kata penghubung."],["Ibu","Kapital karena dipakai untuk menyebut ibunya sendiri sebagai pengganti nama."],["pergi","Kecil karena kata biasa."],["beribadah.","Kecil karena kata biasa."]]},
+  kartu:[["Salah: \"saya lahir bulan mei.\"","Benar: \"Saya lahir bulan Mei.\""],
+         ["Salah: \"Kakak memeluk agama kristen.\"","Benar: \"Kakak memeluk agama Kristen.\""],
+         ["Salah: \"Selamat pagi, bu!\"","Benar: \"Selamat pagi, Bu!\""]] },
+
+{ judul:"Huruf Kapital (2): Geografi, Sejarah, dan Budaya", ikon:"map",
+  kasus:"Rina menulis \"Kami mandi di Sungai\" dan \"Kami melihat sungai musi\". Gurunya berkata dua-duanya keliru.",
+  tanya:[["Kapan kata 'sungai' ditulis kapital?","Saat menjadi bagian dari nama: Sungai Musi. Jika tidak diikuti nama, tulis kecil: mandi di sungai."],
+         ["Mengapa 'Jawa' pada 'bahasa Jawa' ditulis kapital, tetapi 'bahasa' tidak?","'Jawa' adalah nama suku atau bahasa tertentu, sedangkan 'bahasa' hanya kata jenis."]],
+  poin:[["Geografi","Danau Toba, Gunung Merapi, Laut Banda, Jalan Diponegoro."],
+        ["Sejarah","Sumpah Pemuda, Perang Padri, Kerajaan Sriwijaya."],
+        ["Budaya, suku, bahasa","suku Asmat, bahasa Bali, ukiran Jepara, soto Madura."]],
+  sorot:"Kata jenis ditulis kecil: berlayar ke teluk, gula jawa, jeruk bali.",
+  jelajah:{judul:"Peta kecil Indonesia: klik tempatnya",tipe:"peta",bagian:[
+    ["Danau Toba","Sumatra Utara. 'Danau' kapital karena bagian dari nama."],["Gunung Bromo","Jawa Timur. Nama gunung: kedua kata kapital."],["Selat Sunda","Memisahkan Pulau Jawa dan Pulau Sumatra."],["Sungai Kapuas","Sungai di Kalimantan Barat."],["Candi Prambanan","Peninggalan sejarah di daerah Yogyakarta dan Jawa Tengah."]]},
+  kartu:[["Salah: \"Kami naik gunung Semeru.\"","Benar: \"Kami naik Gunung Semeru.\""],
+         ["Salah: \"Ibu memasak dengan Gula Jawa.\"","Benar: \"... gula jawa.\" Ini nama jenis gula."],
+         ["Salah: \"hari sumpah pemuda\"","Benar: \"Hari Sumpah Pemuda\"."]] },
+
+{ judul:"Penulisan Angka dan Bilangan dalam Teks", ikon:"hash",
+  kasus:"Di papan tertulis: \"25 siswa membayar Rp. 3000 pada jam 8.\" Petugas menyuruh memperbaikinya.",
+  tanya:[["Temukan minimal dua hal yang perlu diperbaiki.","Kalimat tidak diawali angka; 'Rp. 3000' menjadi 'Rp3.000,00'; 'jam 8' menjadi 'pukul 08.00'."],
+         ["Mengapa 3000 diberi titik, tetapi tahun 1945 tidak?","Titik memisahkan ribuan pada jumlah. Tahun bukan jumlah, jadi tanpa titik."]],
+  poin:[["Ditulis huruf","Bilangan satu atau dua kata (tiga, dua puluh) dan bilangan di awal kalimat."],
+        ["Ditulis angka","Ukuran, uang, waktu, alamat, nomor halaman, dan rincian berurutan."],
+        ["Urutan","abad ke-20 atau abad XX; tahun 1990-an."]],
+  sorot:"Titik untuk ribuan (2.000), koma untuk desimal (2,5).",
+  konverter:true,
+  kartu:[["Salah: \"12 orang datang.\"","Benar: \"Dua belas orang datang.\""],
+         ["Salah: \"Rp. 10.000\"","Benar: \"Rp10.000,00\""],
+         ["Salah: \"ke 5\"","Benar: \"ke-5\""]] },
+
+{ judul:"Kalimat Perintah, Ajakan, Harapan, dan Larangan", ikon:"megaphone",
+  kasus:"Ada dua papan: \"JANGAN BUANG SAMPAH, DASAR JOROK!\" dan \"Ayo, jaga kebersihan museum kita.\"",
+  tanya:[["Papan mana yang membuatmu ingin menurut? Mengapa?","Papan kedua, karena santun, mengajak, dan tidak merendahkan orang."],
+         ["Apa beda menyuruh, mengajak, berharap, dan melarang?","Menyuruh: meminta melakukan. Mengajak: melakukan bersama. Berharap: menginginkan hal baik. Melarang: meminta tidak melakukan."]],
+  poin:[["Perintah","Kata kerja di depan, sering dengan -lah: Duduklah!"],
+        ["Ajakan dan harapan","Ajakan: ayo, mari. Harapan: semoga, harap, hendaknya."],
+        ["Larangan dan santun","Larangan: jangan, dilarang. Santun: tolong, mohon, silakan."]],
+  sorot:"Kalimat yang santun lebih mudah diterima.",
+  jelajah:{judul:"Klik papan di museum",tipe:"papan",bagian:[
+    ["Antrelah di loket!","PERINTAH: kata kerja + -lah."],["Mari kenali sejarah!","AJAKAN: ditandai kata 'mari'."],["Semoga kunjunganmu menyenangkan.","HARAPAN: ditandai kata 'semoga'."],["Dilarang menyentuh arca!","LARANGAN: ditandai kata 'dilarang'."]]},
+  kartu:[["Buat lebih santun: \"Ambilkan buku itu!\"","\"Tolong ambilkan buku itu.\""],
+         ["Buat larangan santun: \"Jangan berisik!\"","\"Mohon tidak berisik.\""],
+         ["Buat ajakan dari: \"Kita membaca.\"","\"Ayo, kita membaca!\""]] },
+
+{ judul:"Membaca Memindai pada Brosur dan Denah", ikon:"scan-search",
+  kasus:"Bus berangkat 1 menit lagi. Kamu harus tahu harga tiket dari brosur yang penuh tulisan.",
+  tanya:[["Apakah kamu akan membaca semua tulisan dari awal? Apa caramu?","Tidak. Cari kata kunci 'Tiket' atau 'Rp', lalu berhenti saat menemukannya. Itulah memindai."],
+         ["Apa yang membantu kita membaca denah?","Arah mata angin, legenda simbol, dan nama ruang."]],
+  poin:[["Langkah memindai","1) Tentukan yang dicari. 2) Ingat kata kunci. 3) Gerakkan mata cepat. 4) Berhenti dan baca teliti."],
+        ["Isi brosur","Nama tempat, jadwal, harga, alamat, fasilitas, dan kontak."],
+        ["Isi denah","Arah utara, nama ruang, jalur, dan legenda."]],
+  sorot:"Tantangan: temukan jawaban kurang dari 10 detik!",
+  jelajah:{judul:"Klik bagian brosur",tipe:"brosur",bagian:[
+    ["MUSEUM NUSANTARA CERIA","Judul: nama tempat (contoh latihan)."],["Buka Selasa–Minggu, 08.00–15.00","Jadwal. Senin tutup."],["Tiket: Anak Rp3.000,00 | Dewasa Rp5.000,00","Harga tiket. Cari kata 'Tiket' atau 'Rp'."],["Jalan Merdeka No. 10","Alamat tempat."],["Rombongan: hubungi petugas loket","Informasi pemesanan."]]},
+  denah:true,
+  kartu:[["Mencari JAM BUKA. Kata kuncinya?","\"Buka\", \"pukul\", atau angka seperti 08.00."],
+         ["Utara di atas. Di mana barat?","Di sebelah kiri."],
+         ["Apa fungsi legenda?","Menjelaskan arti simbol pada denah."]] },
+
+{ judul:"Unsur dan Struktur Teks Pengumuman", ikon:"newspaper",
+  kasus:"Pengumuman: \"Akan ada lomba. Ayo ikut!\" Siswa bingung dan bertanya-tanya.",
+  tanya:[["Pertanyaan apa yang muncul di kepalamu?","Lomba apa? Untuk siapa? Kapan? Di mana? Siapa panitianya?"],
+         ["Jadi, pengumuman yang lengkap harus berisi apa?","Judul, salam pembuka, isi (kegiatan, sasaran, waktu, tempat), penutup, dan pembuat."]],
+  poin:[["Pengertian","Teks untuk menyampaikan informasi kepada banyak orang."],
+        ["Struktur","Kepala (judul), tubuh (salam dan isi), kaki (penutup, tanggal, pembuat)."],
+        ["Bahasa","Singkat, jelas, benar, dan santun."]],
+  sorot:"Cek unsur: APA, SIAPA, KAPAN, DI MANA.",
+  jelajah:{judul:"Klik bagian pengumuman",tipe:"surat",bagian:[
+    ["PENGUMUMAN","JUDUL: menunjukkan jenis teks."],["Dengan hormat,","SALAM PEMBUKA."],["Lomba cerita sejarah untuk siswa kelas V diadakan Jumat pukul 08.00 di aula.","ISI: kegiatan, sasaran, waktu, dan tempat."],["Atas perhatiannya, kami ucapkan terima kasih.","PENUTUP."],["Ketua Panitia, Rani","PEMBUAT pengumuman."]]},
+  kartu:[["\"di perpustakaan\" termasuk unsur ...","TEMPAT"],["\"bagi anggota pramuka\" termasuk unsur ...","SASARAN"],["\"Sabtu pukul 07.00\" termasuk unsur ...","WAKTU"]] },
+
+{ judul:"Menulis Pengumuman Resmi dan Tidak Resmi", ikon:"pen-line",
+  kasus:"Ketua kelas ingin mengumumkan kerja bakti: kepada teman dekat, dan kepada kepala sekolah.",
+  tanya:[["Apakah bahasanya harus sama? Mengapa?","Tidak. Kepada teman boleh akrab. Untuk urusan sekolah gunakan bahasa baku dan santun."],
+         ["Apa yang TIDAK boleh berubah pada kedua versi?","Informasi pokoknya: kegiatan, waktu, tempat, dan sasaran harus sama dan benar."]],
+  poin:[["Resmi","Dari lembaga atau pejabat/panitia; bahasa baku; ada tanda tangan."],
+        ["Tidak resmi","Untuk lingkungan akrab; bahasa santai, tetap sopan."],
+        ["Langkah menulis","Kumpulkan data, tulis judul, susun isi, tutup, lalu sunting."]],
+  sorot:"Coba studio pengumuman di bawah ini!",
+  studio:true,
+  kartu:[["Tidak resmi: \"Gak usah bawa bekal.\" Versi resminya?","\"Siswa tidak perlu membawa bekal.\""],
+         ["Pembuka resmi?","\"Dengan hormat,\""],
+         ["Pembuka tidak resmi?","\"Halo, teman-teman!\""]] },
+
+{ judul:"Proyek Kreativitas \"Museum Mini\" di Kelas", ikon:"gallery-horizontal-end",
+  kasus:"Kelasmu ingin membuat museum, tetapi hanya punya satu ruangan, empat meja, dan benda dari rumah.",
+  tanya:[["Benda apa yang layak dipamerkan? Apa alasannya?","Benda yang punya cerita atau nilai budaya: kain batik, wayang, mainan tradisional, foto lama. Pastikan diizinkan orang tua dan aman."],
+         ["Bagaimana pengunjung bisa mengerti tanpa bertanya terus?","Dengan kartu keterangan, denah, dan pemandu."]],
+  poin:[["Rencanakan","Tentukan tema, bagi tugas, dan buat jadwal."],
+        ["Siapkan","Koleksi, kartu keterangan, denah, dan pengumuman."],
+        ["Pamerkan","Pemandu menjelaskan; pengunjung tertib; akhiri dengan refleksi."]],
+  sorot:"Jaga benda pinjaman dan kembalikan dengan utuh.",
+  proyek:true,
+  kartu:[["Peran KURATOR","Memilih dan menata koleksi."],["Peran PENULIS LABEL","Menulis kartu keterangan dengan ejaan benar."],["Peran PEMANDU","Menjelaskan koleksi dengan ramah."]] },
+
+{ judul:"Reviu Materi dan Asesmen Sumatif Bab 6", ikon:"trophy",
+  kasus:"Kamu diminta menjadi pemandu museum selama sehari. Kamu harus membaca denah, menulis label, dan membuat pengumuman.",
+  tanya:[["Kemampuan Bab 6 mana yang akan kamu pakai?","Memahami teks kunjungan, huruf kapital, angka, kalimat ajakan atau larangan, memindai, dan menulis pengumuman."],
+         ["Bagian mana yang paling perlu kamu latih lagi?","Lihat rekap nilai di Beranda. Ulangi topik yang nilainya di bawah 75."]],
+  poin:[["Teks dan ejaan","Informasi ADiKSiMBa; huruf kapital; angka dan bilangan."],
+        ["Kalimat dan membaca","Perintah, ajakan, harapan, larangan; memindai brosur dan denah."],
+        ["Karya","Pengumuman resmi dan tidak resmi; Museum Mini."]],
+  sorot:"Baca soal dengan teliti. Kamu pasti bisa!",
+  kartu:[["Kapan kata 'gunung' ditulis kapital?","Saat menjadi bagian nama: Gunung Rinjani."],
+         ["Bolehkah kalimat diawali angka?","Sebaiknya tidak. Tulis dengan huruf atau ubah susunan kalimat."],
+         ["Apa itu memindai?","Mencari informasi tertentu dengan cepat."],
+         ["Unsur pokok pengumuman?","Apa, siapa, kapan, dan di mana."]] }
+];
+
+/* ===================== PENYIMPANAN ===================== */
+const KUNCI = 'srl_bi5_bab6';
+let memori = { aktif:'', siswa:{} };
+function muat(){ try{ const d = JSON.parse(localStorage.getItem(KUNCI)); if(d && d.siswa) memori = d; }catch(e){} }
+function simpan(){ try{ localStorage.setItem(KUNCI, JSON.stringify(memori)); }catch(e){} }
+function data(){
+  const k = 'n_' + memori.aktif.toLowerCase();
+  if(!memori.siswa[k]) memori.siswa[k] = { nilai:{}, tahap:{} };
+  return memori.siswa[k];
+}
+
+/* ===================== UTIL ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const acak = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function ikon(){ if(window.lucide) lucide.createIcons(); }
+function toast(icon, judul){ if(window.Swal) Swal.fire({ toast:true, position:'top', icon, title:judul, showConfirmButton:false, timer:1400 }); }
+function konfeti(){ if(!window.confetti) return; confetti({ particleCount:160, spread:90, origin:{y:.6} }); setTimeout(()=>confetti({ particleCount:90, spread:120, origin:{y:.4} }), 350); }
+
+/* ===================== LOGIN DAN NAVIGASI ===================== */
+let topikAktif = 0, tab = 0, kuis = {};
+
+function masuk(){
+  const nama = $('inputNama').value.trim().replace(/\s+/g,' ').slice(0,30);
+  if(nama.length < 2){
+    if(window.Swal) Swal.fire({ icon:'info', title:'Tulis namamu dulu', text:'Minimal 2 huruf ya.' });
+    $('inputNama').focus(); return;
+  }
+  memori.aktif = nama; data(); simpan(); kuis = {}; keBeranda();
+}
+function keluar(){
+  memori.aktif = ''; simpan(); kuis = {};
+  $('halAplikasi').classList.add('sembunyi'); $('halLogin').classList.remove('sembunyi');
+  $('inputNama').value = ''; window.scrollTo(0,0);
+}
+function layarAplikasi(){
+  $('halLogin').classList.add('sembunyi'); $('halAplikasi').classList.remove('sembunyi');
+  $('namaAtas').textContent = memori.aktif;
+}
+
+function keBeranda(){
+  layarAplikasi();
+  $('tombolKembali').classList.add('sembunyi');
+  const d = data();
+  const nilai = TOPIK.map((t,i)=>d.nilai[i]);
+  const sudah = nilai.filter(v=>v!==undefined);
+  const rata = sudah.length ? Math.round(sudah.reduce((a,b)=>a+b,0)/sudah.length) : 0;
+  const tuntas = sudah.filter(v=>v>=75).length;
+  const rekap = TOPIK.map((t,i)=>{
+    const v = d.nilai[i];
+    const lencana = v===undefined ? '<span class="lencana abu">Belum</span>' : `<span class="lencana ${v>=75?'hijau':'kuning'}">${v}</span>`;
+    return `<button type="button" class="baris-rekap" onclick="bukaTopik(${i})"><span>${i+1}. ${esc(t.judul)}</span>${lencana}</button>`;
+  }).join('');
+  const kartu = TOPIK.map((t,i)=>{
+    const v = d.nilai[i];
+    return `<button type="button" class="kartu kartu-topik" onclick="bukaTopik(${i})">
+      <span class="bulat warna${i%4}"><i data-lucide="${t.ikon}"></i></span>
+      <span class="text-xs font-extrabold text-teal-700">TOPIK ${i+1}</span>
+      <span class="font-extrabold text-lg leading-snug">${esc(t.judul)}</span>
+      <span class="mt-auto text-sm font-bold ${v===undefined?'text-slate-500':'text-emerald-700'}">${v===undefined?'Mulai belajar →':'Nilai terbaik: '+v}</span>
+    </button>`;
+  }).join('');
+  $('isi').innerHTML = `
+    <section class="sapaan">
+      <div><p class="font-bold opacity-90">Halo,</p><h1 class="text-3xl font-black break-words">${esc(memori.aktif)}! 👋</h1>
+      <p class="mt-1">Ayo jelajahi Bab 6: Cinta Indonesia.</p></div>
+      <div class="statistik">
+        <div><b>${sudah.length}/10</b><span>Dikerjakan</span></div>
+        <div><b>${tuntas}</b><span>Tuntas (≥75)</span></div>
+        <div><b>${rata}</b><span>Rata-rata</span></div>
+      </div>
+    </section>
+    <section class="kartu"><h2 class="judul-bagian"><i data-lucide="bar-chart-3"></i> Rekap Nilai</h2>
+      <div class="grid gap-2 md:grid-cols-2">${rekap}</div></section>
+    <h2 class="judul-bagian"><i data-lucide="book-open"></i> Pilih Topik</h2>
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">${kartu}</section>`;
+  ikon(); window.scrollTo(0,0);
+}
+
+function bukaTopik(i){ topikAktif = i; tab = 0; layarAplikasi(); $('tombolKembali').classList.remove('sembunyi'); gambarTopik(); }
+function keTab(n){ tab = n; gambarTopik(); }
+
+function gambarTopik(){
+  const t = TOPIK[topikAktif];
+  const nama = ['Pengetahuan Awal','Materi Interaktif','Kuis 20 Soal'];
+  const tahap = data().tahap[topikAktif] || {};
+  const selesai = [tahap.awal, tahap.materi, data().nilai[topikAktif]!==undefined];
+  $('isi').innerHTML = `
+    <section class="kepala-topik">
+      <span class="bulat besar warna${topikAktif%4}"><i data-lucide="${t.ikon}"></i></span>
+      <div><p class="text-sm font-extrabold text-teal-700">TOPIK ${topikAktif+1} dari 10</p><h1 class="text-2xl font-black leading-tight">${esc(t.judul)}</h1></div>
+    </section>
+    <nav class="stepper">${nama.map((n,k)=>`<button type="button" class="${k===tab?'aktif':''}" onclick="keTab(${k})"><span class="nomor">${selesai[k]?'✓':k+1}</span><span>${n}</span></button>`).join('')}</nav>
+    <div id="isiTab" class="space-y-4"></div>`;
+  [gambarAwal, gambarMateri, gambarKuis][tab](t);
+  ikon(); window.scrollTo(0,0);
+}
+
+/* ===================== TAHAP 1 ===================== */
+function tandai(k){ const d = data(); d.tahap[topikAktif] = d.tahap[topikAktif] || {}; d.tahap[topikAktif][k] = true; simpan(); }
+
+function gambarAwal(t){
+  $('isiTab').innerHTML = `
+    <div class="kartu kasus"><h2 class="judul-bagian"><i data-lucide="search"></i> Studi Kasus</h2><p class="text-lg">${esc(t.kasus)}</p></div>
+    ${t.tanya.map((q,i)=>`<div class="kartu">
+      <p class="font-extrabold text-lg">💡 Pemantik ${i+1}: ${esc(q[0])}</p>
+      <textarea class="masukan mt-3" rows="2" placeholder="Tulis dugaanmu di sini (tidak dinilai)"></textarea>
+      <button type="button" class="tombol toska mt-3" onclick="bukaJawab(${i})">Lihat Pembahasan / Temukan Jawabannya</button>
+      <div id="jawab${i}" class="sorot sembunyi mt-3">${esc(q[1])}</div></div>`).join('')}
+    <button type="button" class="tombol merah w-full" onclick="keTab(1)">Lanjut ke Materi →</button>`;
+}
+function bukaJawab(i){ $('jawab'+i).classList.remove('sembunyi'); tandai('awal'); }
+
+/* ===================== TAHAP 2 ===================== */
+function gambarMateri(t){
+  tandai('materi');
+  let h = `<div class="grid gap-4 md:grid-cols-3">${t.poin.map((p,i)=>`<div class="kartu"><span class="angka warna${i%4}">${i+1}</span><h3 class="font-extrabold text-lg mt-2">${esc(p[0])}</h3><p class="mt-1">${esc(p[1])}</p></div>`).join('')}</div>
+  <div class="sorot besar"><i data-lucide="lightbulb"></i><p>${esc(t.sorot)}</p></div>`;
+  if(t.jelajah){
+    const j = t.jelajah;
+    h += `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="mouse-pointer-click"></i> ${esc(j.judul)}</h2>
+      <div class="jelajah ${j.tipe}">${j.tipe==='peta'?petaSvg():''}${j.bagian.map((b,i)=>`<button type="button" class="bagian" onclick="jelaskan(${i},this)">${j.tipe==='peta'?'📍 ':''}${esc(b[0])}</button>`).join('')}</div>
+      <div id="penjelasan" class="sorot mt-3" aria-live="polite">👆 Klik salah satu bagian di atas.</div></div>`;
+  }
+  if(t.denah) h += denahHtml();
+  if(t.konverter) h += konverterHtml();
+  if(t.studio) h += studioHtml();
+  if(t.proyek) h += proyekHtml();
+  h += `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="repeat"></i> Kartu Bolak-Balik (klik kartunya)</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-${t.kartu.length>3?4:3}">${t.kartu.map(k=>`<button type="button" class="balik" onclick="this.classList.toggle('terbuka')"><span class="dalam"><span class="depan">${esc(k[0])}<small>Klik untuk membalik</small></span><span class="belakang">${esc(k[1])}</span></span></button>`).join('')}</div></div>
+    <button type="button" class="tombol merah w-full" onclick="keTab(2)">Lanjut ke Kuis →</button>`;
+  $('isiTab').innerHTML = h;
+  if(t.studio) buatPengumuman();
+}
+function jelaskan(i, el){
+  el.parentNode.querySelectorAll('.bagian').forEach(b=>b.classList.remove('dipilih'));
+  el.classList.add('dipilih');
+  $('penjelasan').textContent = TOPIK[topikAktif].jelajah.bagian[i][1];
+}
+function petaSvg(){
+  return `<svg class="peta-svg" viewBox="0 0 600 190" aria-hidden="true"><rect width="600" height="190" rx="16" fill="#e0f2fe"/><g fill="#86c98f" stroke="#3f8f5a" stroke-width="2"><path d="M30 35l45 12 70 75-12 24-48-38z"/><path d="M160 152l110 8 50 14-20 8-138-18z"/><path d="M215 55l48-28 45 16 6 48-40 38-52-24z"/><path d="M345 62l28-8-8 30 38-6-32 22 22 40-18 6-18-36-8 38-14-4 10-46z"/><path d="M470 80l36-14 20 18 48 14v62l-42-16-34-28-26-10z"/></g><text x="300" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#0f766e">NUSANTARA</text></svg>`;
+}
+
+/* Denah interaktif */
+const RUANG = [
+  [20,20,170,80,'#fde68a','Ruang Arca','Barat laut. Berisi arca batu dan perunggu.'],
+  [200,20,170,80,'#bfdbfe','Ruang Wayang','Timur laut. Berisi wayang kulit dan wayang golek.'],
+  [20,110,170,80,'#bbf7d0','Ruang Kain','Di selatan Ruang Arca. Berisi batik dan tenun.'],
+  [200,110,170,80,'#fecaca','Perpustakaan','Di selatan Ruang Wayang.'],
+  [105,200,180,50,'#e9d5ff','Loket','Paling selatan, dekat pintu masuk. Beli tiket di sini.']
+];
+function denahHtml(){
+  return `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="map-pinned"></i> Klik ruang pada denah</h2>
+  <svg viewBox="0 0 440 260" class="w-full max-w-2xl mx-auto">${RUANG.map((r,i)=>`<g class="ruang" tabindex="0" onclick="ruang(${i})" onkeydown="if(event.key==='Enter')ruang(${i})"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="10" fill="${r[4]}" stroke="#334155" stroke-width="2"/><text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">${r[5]}</text></g>`).join('')}
+  <g transform="translate(408 50)"><circle r="24" fill="#fff" stroke="#0f766e" stroke-width="2"/><path d="M0 -18L7 4L0 0L-7 4Z" fill="#dc2626"/><text y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">U</text></g></svg>
+  <div id="infoRuang" class="sorot mt-3">👆 Klik sebuah ruang. Arah utara (U) ada di atas.</div></div>`;
+}
+function ruang(i){ $('infoRuang').textContent = RUANG[i][5] + ': ' + RUANG[i][6]; }
+
+/* Konverter angka ke huruf */
+function terbilang(n){
+  const s = ['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  if(n<12) return s[n];
+  if(n<20) return s[n-10]+' belas';
+  if(n<100) return s[Math.floor(n/10)]+' puluh'+(n%10?' '+s[n%10]:'');
+  if(n<200) return 'seratus'+(n%100?' '+terbilang(n%100):'');
+  if(n<1000) return s[Math.floor(n/100)]+' ratus'+(n%100?' '+terbilang(n%100):'');
+  if(n<2000) return 'seribu'+(n%1000?' '+terbilang(n%1000):'');
+  if(n<1000000) return terbilang(Math.floor(n/1000))+' ribu'+(n%1000?' '+terbilang(n%1000):'');
+  return 'satu juta';
+}
+function konverterHtml(){
+  return `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="calculator"></i> Mesin Pembaca Bilangan</h2>
+  <label for="angka" class="font-bold">Ketik angka 0 sampai 1.000.000</label>
+  <input id="angka" class="masukan mt-2" inputmode="numeric" maxlength="9" oninput="ubahAngka()" placeholder="Contoh: 1945">
+  <div id="hasilAngka" class="sorot mt-3">Hasilnya muncul di sini.</div></div>`;
+}
+function ubahAngka(){
+  const mentah = $('angka').value.replace(/\D/g,'');
+  const n = Number(mentah);
+  $('hasilAngka').textContent = mentah==='' ? 'Hasilnya muncul di sini.' : n>1000000 ? 'Angkanya terlalu besar.' : `Angka: ${n.toLocaleString('id-ID')}  •  Huruf: ${terbilang(n)}`;
+}
+
+/* Studio pengumuman */
+function studioHtml(){
+  const isian = [['sKegiatan','Kegiatan','kerja bakti'],['sSasaran','Sasaran','siswa kelas V'],['sWaktu','Hari dan waktu','Sabtu pukul 07.00'],['sTempat','Tempat','halaman sekolah'],['sNama','Nama pembuat','Ketua Kelas']];
+  return `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="pen-tool"></i> Studio Pengumuman</h2>
+  <div class="grid gap-4 md:grid-cols-2"><div class="space-y-2">${isian.map(x=>`<label class="block font-bold">${x[1]}<input id="${x[0]}" class="masukan" maxlength="60" value="${x[2]}" oninput="buatPengumuman()"></label>`).join('')}
+  <div class="flex gap-2 pt-2"><button type="button" id="bResmi" class="tombol toska" onclick="gaya(true)">Resmi</button><button type="button" id="bSantai" class="tombol putih" onclick="gaya(false)">Tidak Resmi</button></div></div>
+  <div id="pratinjau" class="lembar"></div></div></div>`;
+}
+let resmi = true;
+function gaya(v){ resmi = v; $('bResmi').className = 'tombol '+(v?'toska':'putih'); $('bSantai').className = 'tombol '+(v?'putih':'toska'); buatPengumuman(); }
+function buatPengumuman(){
+  if(!$('pratinjau')) return;
+  $('bResmi').className = 'tombol '+(resmi?'toska':'putih'); $('bSantai').className = 'tombol '+(resmi?'putih':'toska');
+  const v = id => esc($(id).value.trim() || '....');
+  $('pratinjau').innerHTML = resmi
+    ? `<h3 class="text-center font-black">PENGUMUMAN</h3><p>Dengan hormat,</p><p>Diberitahukan kepada ${v('sSasaran')} bahwa kegiatan ${v('sKegiatan')} akan dilaksanakan pada:</p><p>hari, waktu : ${v('sWaktu')}<br>tempat : ${v('sTempat')}</p><p>Atas perhatiannya, kami ucapkan terima kasih.</p><p class="text-right">${v('sNama')}</p>`
+    : `<h3 class="text-center font-black">📣 INFO SERU!</h3><p>Halo, teman-teman!</p><p>Ayo ikut ${v('sKegiatan')}, khusus ${v('sSasaran')}.</p><p>Kita kumpul ${v('sWaktu')} di ${v('sTempat')}. Jangan sampai telat, ya!</p><p class="text-right">Salam, ${v('sNama')}</p>`;
+}
+
+/* Proyek Museum Mini */
+function proyekHtml(){
+  const tugas = ['Menentukan tema','Membagi tugas kelompok','Meminta izin membawa benda','Menulis kartu keterangan','Membuat denah pameran','Membuat pengumuman','Latihan menjadi pemandu','Refleksi dan mengembalikan benda'];
+  const cek = data().cek || [];
+  const label = [['lNama','Nama koleksi','Angklung'],['lAsal','Asal daerah','Jawa Barat'],['lBahan','Bahan','bambu'],['lGuna','Kegunaan','alat musik']];
+  return `<div class="kartu"><h2 class="judul-bagian"><i data-lucide="list-checks"></i> Daftar Kerja Proyek</h2>
+  <div class="grid gap-2 sm:grid-cols-2">${tugas.map((x,i)=>`<label class="cek"><input type="checkbox" ${cek[i]?'checked':''} onchange="centang(${i},this.checked)"><span>${x}</span></label>`).join('')}</div></div>
+  <div class="kartu"><h2 class="judul-bagian"><i data-lucide="tag"></i> Buat Kartu Koleksi</h2>
+  <div class="grid gap-4 md:grid-cols-2"><div class="space-y-2">${label.map(x=>`<label class="block font-bold">${x[1]}<input id="${x[0]}" class="masukan" maxlength="40" value="${x[2]}" oninput="kartuKoleksi()"></label>`).join('')}</div>
+  <div class="lembar label-koleksi"><h3 id="kNama" class="text-2xl font-black">Angklung</h3><p>Asal: <b id="kAsal">Jawa Barat</b></p><p>Bahan: <b id="kBahan">bambu</b></p><p>Kegunaan: <b id="kGuna">alat musik</b></p></div></div></div>`;
+}
+function centang(i,v){ const d = data(); d.cek = d.cek || []; d.cek[i] = v; simpan(); if(v) toast('success','Satu tugas selesai!'); }
+function kartuKoleksi(){ ['Nama','Asal','Bahan','Guna'].forEach(k=>{ $('k'+k).textContent = $('l'+k).value || '....'; }); }
+
+/* ===================== TAHAP 3: KUIS ===================== */
+function kuisBaru(i){
+  kuis[i] = { no:0, benar:0, selesai:false, soal: BANK[i].map(q=>({ t:q[0], opsi:acak(q.slice(1,5)), kunci:q[1], info:q[5], pilih:null })) };
+}
+function gambarKuis(){
+  if(!kuis[topikAktif]) kuisBaru(topikAktif);
+  const k = kuis[topikAktif];
+  if(k.selesai) return gambarHasil(k);
+  const s = k.soal[k.no], n = k.soal.length, dijawab = s.pilih !== null;
+  const opsi = s.opsi.map((o,i)=>{
+    let kelas = '', tanda = 'ABCD'[i];
+    if(dijawab){
+      if(o===s.kunci){ kelas='benar'; tanda='✓'; }
+      else if(o===s.pilih){ kelas='salah'; tanda='✗'; }
+      else kelas='redup';
+    }
+    return `<button type="button" class="opsi ${kelas}" ${dijawab?'disabled':''} onclick="pilih(${i})"><span class="huruf">${tanda}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+  const tepat = s.pilih === s.kunci;
+  $('isiTab').innerHTML = `<div class="kartu">
+    <div class="flex justify-between font-extrabold text-teal-700"><span>Soal ${k.no+1} dari ${n}</span><span>Benar: ${k.benar}</span></div>
+    <div class="bar"><div style="width:${(k.no+(dijawab?1:0))/n*100}%"></div></div>
+    <p class="text-xl font-extrabold my-4">${esc(s.t)}</p>
+    <div class="grid gap-3 md:grid-cols-2">${opsi}</div>
+    ${dijawab?`<div class="umpan ${tepat?'benar':'salah'}" role="status"><b>${tepat?'🎉 Benar!':'🤔 Belum tepat.'}</b>${tepat?'':` <span>Jawaban benar: <b>${esc(s.kunci)}</b>.</span>`}<p>${esc(s.info)}</p></div>
+    <button type="button" id="tombolLanjut" class="tombol toska w-full mt-3" onclick="lanjut()">${k.no+1<n?'Soal Berikutnya →':'Lihat Hasil Nilai 🏁'}</button>`:''}</div>`;
+}
+function pilih(i){
+  const k = kuis[topikAktif], s = k.soal[k.no];
+  if(s.pilih !== null) return;
+  s.pilih = s.opsi[i];
+  const tepat = s.pilih === s.kunci;
+  if(tepat) k.benar++;
+  gambarKuis(); toast(tepat?'success':'error', tepat?'Benar!':'Belum tepat');
+  const b = $('tombolLanjut'); if(b) b.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function lanjut(){
+  const k = kuis[topikAktif];
+  if(k.no + 1 < k.soal.length){ k.no++; gambarKuis(); window.scrollTo(0,0); return; }
+  k.selesai = true;
+  const skor = Math.round(k.benar / k.soal.length * 100);
+  const d = data();
+  k.baru = d.nilai[topikAktif] === undefined || skor > d.nilai[topikAktif];
+  if(k.baru) d.nilai[topikAktif] = skor;
+  simpan(); gambarTopik();
+  if(skor >= 75) konfeti();
+  if(window.Swal) Swal.fire({ icon: skor>=75?'success':'info', title: skor>=75?'Hebat!':'Tetap semangat!', text:'Nilaimu '+skor, confirmButtonText:'Oke', confirmButtonColor:'#0f766e' });
+}
+function gambarHasil(k){
+  const n = k.soal.length, skor = Math.round(k.benar/n*100);
+  $('isiTab').innerHTML = `<div class="kartu text-center">
+    <p class="font-extrabold text-teal-700">HASIL KUIS</p>
+    <div class="skor ${skor>=75?'lulus':''}">${skor}</div>
+    <p class="text-lg">Benar <b class="text-emerald-700">${k.benar}</b> &nbsp;•&nbsp; Salah <b class="text-red-700">${n-k.benar}</b></p>
+    <p class="mt-2">${skor>=75?'🌟 Kamu sudah tuntas. Pertahankan!':'💪 Pelajari lagi materinya, lalu coba ulang.'}</p>
+    <p class="text-sm text-slate-600 mt-1">Nilai tertinggi: ${data().nilai[topikAktif]}</p>
+    <div class="flex flex-wrap justify-center gap-3 mt-4">
+      <button type="button" class="tombol merah" onclick="ulangi()">🔁 Ulangi Kuis</button>
+      <button type="button" class="tombol toska" onclick="keBeranda()">Kembali ke Daftar Topik</button></div></div>`;
+}
+function ulangi(){ kuisBaru(topikAktif); gambarTopik(); }
+
+/* ===================== MULAI ===================== */
+muat();
+$('logoAtas').src = $('logoLogin').src;
+$('inputNama').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); masuk(); } });
+if(memori.aktif) keBeranda();
+ikon();
+
+</script>
+</body>
+</html>
